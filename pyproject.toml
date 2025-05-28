@@ -1,0 +1,54 @@
+[build-system]
+build-backend = "scikit_build_core.build"
+requires = [ "numpy", "scikit-build-core" ]
+
+[project]
+name = "pymmg"
+version = "1.0.11"
+
+description = "Python wrapper for the Module Map Graph Builder library"
+
+readme = "README.md"
+
+keywords = [ "Graph Construction" ]
+
+license = { text = "MPL-2.0" }
+
+maintainers = [
+  { name = "Alexis Vallier", email = "alexis.vallier@l2it.in2p3.fr" },
+  { name = "Sylvain Caillou", email = "sylvain.caillou@l2it.in2p3.fr" },
+  { name = "Christophe Collard", email = "christophe.collard@l2it.in2p3.fr" },
+  { name = "Maxime Pigou", email = "maxime.pigou@l2it.in2p3.fr" },
+]
+
+authors = [
+  { name = "Sylvain Caillou", email = "sylvain.caillou@l2it.in2p3.fr" },
+  { name = "Maxime Pigou", email = "maxime.pigou@l2it.in2p3.fr" },
+]
+
+requires-python = ">=3.9"
+
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: Mozilla Public License 2.0",
+  "Operating System :: POSIX :: Linux",
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.9",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+]
+
+dependencies = [
+  "numpy",
+  "torch",
+]
+
+urls.Repository = "https://gitlab.cern.ch/gnn4itkteam/ModuleMapGraph"
+
+[tool.scikit-build]
+wheel.py-api = "py3"
+[tool.scikit-build.wheel.packages]
+pymmg = "src/pymmg"
