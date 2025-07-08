@@ -51,6 +51,8 @@ CPMAddPackage(
           "CMAKE_POSITION_INDEPENDENT_CODE OFF")
 
 # Add here list of MMG targets that must be embedded in pymmg libs
-add_custom_target(pymmg_libs ALL DEPENDS CuPyGraphBuilder
-                  COMMENT "PyMMG needs only GPU targets")
-install(TARGETS CuPyGraphBuilder DESTINATION pymmg/libs)
+set(PYMMG_DEPENDENCIES CuPyGraphBuilder GPU)
+
+add_custom_target(pymmg_libs ALL DEPENDS ${PYMMG_DEPENDENCIES}
+                  COMMENT "Compile PyMMG dependencies in ALL.")
+install(TARGETS ${PYMMG_DEPENDENCIES} DESTINATION pymmg/libs)
