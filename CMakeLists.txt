@@ -1,11 +1,45 @@
 # ======================================
 # == PyMMG project base configuration ==
 # ======================================
+# cmake-lint: disable=C0301
 
 # ---- CMake related definitions ----
 cmake_minimum_required(VERSION 3.23...3.31)
 
 project(PyMMG VERSION ${SKBUILD_PROJECT_VERSION} LANGUAGES CUDA)
+
+# ================
+# MODIFY HERE ONLY
+# ================
+
+# PYMMG_DEPENDENCIES
+# ------------------
+# Define here the list of MMG libraries that must be embedded into PyMMG
+set(PYMMG_DEPENDENCIES CuPyGraphBuilder GPU)
+
+# MMG_TAG_PREFIX
+# --------------
+#
+# * Leave empty if MMG version has tag "X.Y.Z".
+# * Set to "v" if MMG version has tag "vX.Y.Z"
+set(MMG_TAG_PREFIX "")
+
+# MMG_TARGZ_SHA256SUM
+# -------------------
+# Checksum of the .tar.gz file associated to the current MMG version
+#
+# To obtain it (replace 0.1.14 by actual MMG version):
+#
+# * wget
+#   "https://gitlab.cern.ch/gnn4itkteam/ModuleMapGraph/-/archive/0.1.14/ModuleMapGraph-0.1.14.tar.gz"
+# * sha256sum ModuleMapGraph-0.1.14.tar.gz
+# * rm ModuleMapGraph-0.1.14.tar.gz
+set(MMG_TARGZ_SHA256SUM
+    "8a0e06eb3786bc10353044c7d9416226e0d9ef7548473a2f7e5ce7444a40d1be")
+
+# =====================================
+# DO NOT TOUCH ANYTHING BELOW THIS LINE (unless you know what you are doing)
+# =====================================
 
 # ---- Import CPM to include external dependencies ----
 # CMake Package Manager is a wrapper built around the CMake FetchContent
@@ -40,8 +74,10 @@ include(${CPM_DOWNLOAD_LOCATION})
 
 CPMAddPackage(
   NAME ModuleMapGraph
-  GIT_REPOSITORY https://gitlab.cern.ch/gnn4itkteam/ModuleMapGraph
-  GIT_TAG 3843b4ca612f1bb5d87e3167318f0e127526d45c # 1.0.14
+  URL "https://gitlab.cern.ch/gnn4itkteam/ModuleMapGraph/-/archive/\
+${PYMMG_MMG_TAG_PREFIX}${SKBUILD_PROJECT_VERSION}/\
+ModuleMapGraph-${PYMMG_MMG_TAG_PREFIX}${SKBUILD_PROJECT_VERSION}.tar.gz"
+  URL_HASH SHA256=${MMG_TARGZ_SHA256SUM}
   OVERRIDE_FIND_PACKAGE
   EXCLUDE_FROM_ALL ON
   PATCHES "patches/MMG/01_profiler.patch"
@@ -50,9 +86,9 @@ CPMAddPackage(
           "CMAKE_CUDA_FLAGS -w -std=c++17 -lstdc++fs -O3"
           "CMAKE_POSITION_INDEPENDENT_CODE OFF")
 
-# Add here list of MMG targets that must be embedded in pymmg libs
-set(PYMMG_DEPENDENCIES CuPyGraphBuilder GPU)
-
+set_property(TARGET ${PYMMG_DEPENDENCIES} APPEND PROPERTY INSTALL_RPATH
+                                                          "\${ORIGIN}")
 add_custom_target(pymmg_libs ALL DEPENDS ${PYMMG_DEPENDENCIES}
                   COMMENT "Compile PyMMG dependencies in ALL.")
+
 install(TARGETS ${PYMMG_DEPENDENCIES} DESTINATION pymmg/libs)
