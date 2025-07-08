@@ -23,7 +23,6 @@ echo "micromamba activate pymmg" >> ~/.zshrc
 
 micromamba activate pymmg
 
-
 # ===============
 # Fix permissions
 # ===============
