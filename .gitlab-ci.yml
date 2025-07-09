@@ -15,3 +15,6 @@ pre-commit:
     - uv tool install pre-commit --with pre-commit-uv
     - '[[ "3.10" == "${PY_VERSION}" ]] && export SKIP="basedpyright,mypy"'
     - uv tool run pre-commit run --all-files
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"
+    - if: $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main"
