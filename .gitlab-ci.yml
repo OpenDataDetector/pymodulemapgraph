@@ -1,12 +1,30 @@
 stages:
   - lint
 
-pre-commit:
-  image: ghcr.io/astral-sh/uv:python3.13-alpine
+.pre-commit: &pre-commit
   tags:
     - k8s-default
   stage: lint
   script:
-    - apk add git
+    - apt update
+    - DEBIAN_FRONTEND=noninteractive apt install -y --no-install-recommends git
     - uv tool install pre-commit --with pre-commit-uv --force-reinstall
     - uv tool run pre-commit run --all-files
+
+pre-commit-3.10:
+  !!merge <<: *pre-commit
+  image: ghcr.io/astral-sh/uv:python3.10-bookworm-slim
+  variables:
+    SKIP: "basedpyright,mypy"
+
+pre-commit-3.11:
+  !!merge <<: *pre-commit
+  image: ghcr.io/astral-sh/uv:python3.11-bookworm-slim
+
+pre-commit-3.12:
+  !!merge <<: *pre-commit
+  image: ghcr.io/astral-sh/uv:python3.12-bookworm-slim
+
+pre-commit-3.13:
+  !!merge <<: *pre-commit
+  image: ghcr.io/astral-sh/uv:python3.13-bookworm-slim

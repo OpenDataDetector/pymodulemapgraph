@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import ctypes
 import logging
 import pathlib
@@ -5,20 +7,23 @@ import pathlib
 import numpy as np
 import torch
 
+from .typing import GraphBuilderLib, IntPtr
+
+
 _LOGGER = logging.getLogger("pymmg")
 
 _CURRENT_PATH = pathlib.Path(__file__)
 _CURRENT_DIR = _CURRENT_PATH.parent
 lib_path = _CURRENT_DIR / "libs" / "libCuPyGraphBuilder.so"
 _LOGGER.info("Loading %s", lib_path)
-# mmg_lib = ctypes.cdll.LoadLibrary(lib_path)
-mmg_lib = ctypes.CDLL(
-    lib_path,
+
+mmg_lib: GraphBuilderLib = ctypes.CDLL(
+    str(lib_path),
     mode=ctypes.RTLD_GLOBAL,
-)
+)  # type: ignore[assignment]
 
 
-def init_graph_builder(module_map_path):
+def init_graph_builder(module_map_path: str) -> None:
     options = (ctypes.c_char_p * 11)(
         b"GraphBuilder.exe",
         b"--gpu-nb-blocks=512",
@@ -36,7 +41,15 @@ def init_graph_builder(module_map_path):
     mmg_lib.GraphBuilder(len(options), options)
 
 
-def build_edge_index(event_id, hit_id, hit_module_id, hit_x, hit_y, hit_z, nb_hits):
+def build_edge_index(
+    event_id: str,
+    hit_id: torch.Tensor,
+    hit_module_id: torch.Tensor,
+    hit_x: torch.Tensor,
+    hit_y: torch.Tensor,
+    hit_z: torch.Tensor,
+    nb_hits: int,
+) -> torch.Tensor:
     eventID = ctypes.c_char_p(bytes(event_id, "utf-8"))
     hitID = hit_id.numpy().astype(np.uint64)
     moduleID = hit_module_id.numpy().astype(np.uint64)
@@ -64,17 +77,17 @@ def build_edge_index(event_id, hit_id, hit_module_id, hit_x, hit_y, hit_z, nb_hi
         size,
     )
 
-    nb_edges = mmg_lib.nb_edges()
+    nb_edges = int(mmg_lib.nb_edges())
 
     src_malloc = torch.empty(nb_edges, dtype=torch.int)
     src_int_ptr = ctypes.cast(src_malloc.data_ptr(), ctypes.POINTER(ctypes.c_int))
     mmg_lib.ACORN_edge_source_cpu(src_int_ptr)
-    src = as_vector(src_int_ptr, nb_edges, torch.int)
+    src = as_int_vector(src_int_ptr, nb_edges)
 
     dst_malloc = torch.empty(nb_edges, dtype=torch.int)
     dst_int_ptr = ctypes.cast(dst_malloc.data_ptr(), ctypes.POINTER(ctypes.c_int))
     mmg_lib.ACORN_edge_target_cpu(dst_int_ptr)
-    dst = as_vector(dst_int_ptr, nb_edges, torch.int)
+    dst = as_int_vector(dst_int_ptr, nb_edges)
 
     edge_index = torch.cat(
         (
@@ -87,6 +100,6 @@ def build_edge_index(event_id, hit_id, hit_module_id, hit_x, hit_y, hit_z, nb_hi
     return edge_index
 
 
-def as_vector(pointer, size, torch_type):
+def as_int_vector(pointer: IntPtr, size: int):
     arr = (pointer._type_ * size).from_address(ctypes.addressof(pointer.contents))
-    return torch.frombuffer(arr, dtype=torch_type).view(size)
+    return torch.frombuffer(arr, dtype=torch.int).view(size)
