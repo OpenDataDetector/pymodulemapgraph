@@ -1,5 +1,6 @@
 stages:
   - lint
+  - build
 
 pre-commit:
   tags:
@@ -18,3 +19,19 @@ pre-commit:
   rules:
     - if: $CI_COMMIT_BRANCH == "main"
     - if: $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main"
+
+build-cvmfs-el9:
+  tags:
+    - k8s-cvmfs
+  stage: build
+  image: gitlab-registry.cern.ch/linuxsupport/alma9-base
+  script:
+    - source /cvmfs/sft.cern.ch/lcg/views/LCG_107_cuda/x86_64-el9-gcc11-opt/setup.sh
+    - pip install uv
+    - uv tool install auditwheel --with patchelf
+    - uv build
+    - uv tool run auditwheel repair dist/*.whl
+  artifacts:
+    paths:
+      - wheelhouse/*.whl
+    expire_in: 1 week
