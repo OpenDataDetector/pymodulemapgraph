@@ -1,0 +1,13 @@
+diff --git a/python/GraphBuilder.double.pywrapper.cu b/python/GraphBuilder.double.pywrapper.cu
+index 939a945..fb8612e 100644
+--- a/python/GraphBuilder.double.pywrapper.cu
++++ b/python/GraphBuilder.double.pywrapper.cu
+@@ -25,7 +25,7 @@
+ #include <cuda_profiler_api.h>
+ #include <CUDA_error_check>
+ #include <cuda.h>
+-#include <cuda_runtime_api.h>
++//#include <cuda_runtime_api.h>
+ //#include <torch/extension.h>
+
+ extern "C" {

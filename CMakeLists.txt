@@ -80,7 +80,7 @@ ModuleMapGraph-${PYMMG_MMG_TAG_PREFIX}${SKBUILD_PROJECT_VERSION}.tar.gz"
   URL_HASH SHA256=${MMG_TARGZ_SHA256SUM}
   OVERRIDE_FIND_PACKAGE
   EXCLUDE_FROM_ALL ON
-  PATCHES "patches/MMG/01_profiler.patch"
+  PATCHES "patches/MMG/01_profiler.patch" "patches/MMG/02_test.patch"
   OPTIONS "USE_CUDA ON" "CMAKE_CUDA_ARCHITECTURE all"
           "CMAKE_CXX_FLAGS -w -std=c++17 -O3"
           "CMAKE_CUDA_FLAGS -w -std=c++17 -lstdc++fs -O3"
