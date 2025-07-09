@@ -52,3 +52,6 @@ urls.Repository = "https://gitlab.cern.ch/gnn4itkteam/ModuleMapGraph"
 wheel.py-api = "py3"
 [tool.scikit-build.wheel.packages]
 pymmg = "src/pymmg"
+
+[tool.mypy]
+plugins = [ "numpy.typing.mypy_plugin" ]
