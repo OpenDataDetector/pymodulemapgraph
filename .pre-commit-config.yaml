@@ -21,14 +21,16 @@ repos:
     rev: v0.17.2
     hooks:
       - id: yamlfmt
-        args: [-formatter, scan_folded_as_literal=true]
+        args: [-conf, .config/.yamlfmt]
   - repo: https://github.com/cheshirekow/cmake-format-precommit
     rev: v0.6.13
     hooks:
       - id: cmake-format
         additional_dependencies: ['PyYAML']
+        args: [--config-file, .config/.cmake-format.yaml]
       - id: cmake-lint
         additional_dependencies: ['PyYAML']
+        args: [--config-file, .config/.cmake-format.yaml]
   - repo: https://github.com/tox-dev/pyproject-fmt
     rev: "v2.6.0"
     hooks:
@@ -47,3 +49,8 @@ repos:
     hooks:
       - id: commitlint
         stages: [commit-msg]
+  - repo: https://github.com/python-jsonschema/check-jsonschema
+    rev: 0.33.2
+    hooks:
+      - id: check-gitlab-ci
+        args: ["--verbose"]
