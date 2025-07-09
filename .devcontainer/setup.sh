@@ -31,7 +31,7 @@ sudo chown -R pymmg:pymmg /workspaces
 # ==================
 # Install pre-commit
 # ==================
-uv pip install --no-cache-dir pre-commit
+uv tool install pre-commit --with pre-commit-uv --force-reinstall
 
 # ====================
 # Configure pre-commit
