@@ -87,7 +87,7 @@ ModuleMapGraph-${PYMMG_MMG_TAG_PREFIX}${SKBUILD_PROJECT_VERSION}.tar.gz"
           "CMAKE_POSITION_INDEPENDENT_CODE OFF")
 
 set_property(TARGET ${PYMMG_DEPENDENCIES} APPEND PROPERTY INSTALL_RPATH
-                                                          "\${ORIGIN}")
+                                                          "\$ORIGIN")
 add_custom_target(pymmg_libs ALL DEPENDS ${PYMMG_DEPENDENCIES}
                   COMMENT "Compile PyMMG dependencies in ALL.")
 
