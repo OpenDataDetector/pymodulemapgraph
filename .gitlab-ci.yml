@@ -7,5 +7,6 @@ pre-commit:
     - k8s-default
   stage: lint
   script:
+    - apk add git
     - uv tool install pre-commit --with pre-commit-uv --force-reinstall
     - uv tool run pre-commit run --all-files
