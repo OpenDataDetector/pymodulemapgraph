@@ -10,9 +10,9 @@ project(PyMMG VERSION ${SKBUILD_PROJECT_VERSION} LANGUAGES CUDA)
 
 # ---- Extract version from the project version ----
 find_package(Python REQUIRED COMPONENTS Interpreter)
-# read src/pymmg/_version.py using python to extract version from __version_tuple__
+# read src/pymmg/_version.py using python to extract version from version_tuple
 execute_process(
-  COMMAND ${Python_EXECUTABLE} -c "from _version import __version_tuple__ as v; print(f'{v[0]}.{v[1]}.{v[2]}')"
+  COMMAND ${Python_EXECUTABLE} -c "from _version import version_tuple as v; print(f'{v[0]}.{v[1]}.{v[2]}')"
   WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/src/pymmg
   OUTPUT_VARIABLE PYMMG_VERSION
   OUTPUT_STRIP_TRAILING_WHITESPACE
