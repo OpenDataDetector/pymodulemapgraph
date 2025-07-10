@@ -41,7 +41,8 @@ build-cvmfs-lcg107-el9:
     - |
       python -m uv build \
         --wheel dist/*.tar.gz \
-        -Ccmake.define.PYMMG_INSTALL_RPATH="\$ORIGIN:/cvmfs/sft.cern.ch/lcg/releases/gcc/11.3.0-de683/x86_64-el9/lib64:/cvmfs/sft.cern.ch/lcg/views/LCG_107_cuda/x86_64-el9-gcc11-opt/lib64"
+        -Ccmake.define.PYMMG_INSTALL_RPATH="\$ORIGIN:/cvmfs/sft.cern.ch/lcg/releases/gcc/11.3.0-de683/x86_64-el9/lib64:/cvmfs/sft.cern.ch/lcg/views/LCG_107_cuda/x86_64-el9-gcc11-opt/lib64" \
+        -Ccmake.define.PYMMG_PUBLIC_LINKS="tbb"
     - python -m uv tool run auditwheel repair dist/*.whl --exclude '/cvmfs/*'
   artifacts:
     paths:
