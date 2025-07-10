@@ -58,6 +58,9 @@ local_scheme = "node-and-date"
 wheel.py-api = "py3"
 metadata.version.provider = "scikit_build_core.metadata.setuptools_scm"
 sdist.include = [ "src/pymmg/_version.py" ]
+sdist.exclude = [
+  "src/pymmg/.gitignore",
+]
 
 [tool.scikit-build.wheel.packages]
 pymmg = "src/pymmg"
