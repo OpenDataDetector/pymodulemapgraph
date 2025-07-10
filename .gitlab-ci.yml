@@ -37,7 +37,10 @@ build-cvmfs-lcg107-el9:
     - pip install uv
     - python -m uv tool install auditwheel --with patchelf
     - python -m uv build --sdist
-    - python -m uv build --wheel dist/*.tar.gz
+    - |
+      python -m uv build \
+        --wheel dist/*.tar.gz \
+        -Ccmake.define.PYMMG_INSTALL_RPATH="\$ORIGIN:/cvmfs/sft.cern.ch/lcg/releases/gcc/11.3.0-de683/x86_64-el9/lib64:/cvmfs/sft.cern.ch/lcg/views/LCG_107_cuda/x86_64-el9-gcc11-opt/lib64"
     - python -m uv tool run auditwheel repair dist/*.whl --exclude '/cvmfs/*'
   artifacts:
     paths:
