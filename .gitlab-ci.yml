@@ -1,6 +1,7 @@
 stages:
   - lint
   - build
+  - deploy
 
 pre-commit:
   tags:
@@ -42,3 +43,23 @@ build-cvmfs-lcg107-el9:
       - dist/*.tar.gz
       - wheelhouse/*.whl
     expire_in: 1 week
+
+deploy-wheel:
+  tags:
+    - k8s-default
+  stage: deploy
+  image: ghcr.io/astral-sh/uv:python3.13-bookworm-slim
+  needs:
+    - pre-commit # Ensure pre-commit has passed
+    - build-cvmfs-lcg107-el9 # Ensure build has completed and get its artifacts
+  script:
+    - uv tool install twine
+    - export TWINE_USERNAME="gitlab-ci-token"
+    - export TWINE_PASSWORD=$CI_JOB_TOKEN
+    - |
+      uv tool run twine upload \
+      --repository-url $CI_SERVER_URL/api/v4/projects/$CI_PROJECT_ID/packages/pypi
+      dist/*.tar.gz \
+      wheelhouse/*.whl
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"
