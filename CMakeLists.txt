@@ -8,6 +8,17 @@ cmake_minimum_required(VERSION 3.23...3.31)
 
 project(PyMMG VERSION ${SKBUILD_PROJECT_VERSION} LANGUAGES CUDA)
 
+# ---- Extract version from the project version ----
+find_package(Python REQUIRED COMPONENTS Interpreter)
+# read src/pymmg/_version.py using python to extract version from version_tuple
+execute_process(
+  COMMAND ${Python_EXECUTABLE} -c "from _version import version_tuple as v; print(f'{v[0]}.{v[1]}.{v[2]}')"
+  WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/src/pymmg
+  OUTPUT_VARIABLE PYMMG_VERSION
+  OUTPUT_STRIP_TRAILING_WHITESPACE
+  COMMAND_ERROR_IS_FATAL ANY)
+
+
 # ================
 # MODIFY HERE ONLY
 # ================
@@ -75,19 +86,19 @@ include(${CPM_DOWNLOAD_LOCATION})
 CPMAddPackage(
   NAME ModuleMapGraph
   URL "https://gitlab.cern.ch/gnn4itkteam/ModuleMapGraph/-/archive/\
-${PYMMG_MMG_TAG_PREFIX}${SKBUILD_PROJECT_VERSION}/\
-ModuleMapGraph-${PYMMG_MMG_TAG_PREFIX}${SKBUILD_PROJECT_VERSION}.tar.gz"
+${PYMMG_MMG_TAG_PREFIX}${PYMMG_VERSION}/\
+ModuleMapGraph-${PYMMG_MMG_TAG_PREFIX}${PYMMG_VERSION}.tar.gz"
   URL_HASH SHA256=${MMG_TARGZ_SHA256SUM}
   OVERRIDE_FIND_PACKAGE
   EXCLUDE_FROM_ALL ON
-  PATCHES "patches/MMG/01_profiler.patch"
+  PATCHES "patches/MMG/01_profiler.patch" "patches/MMG/02_test.patch"
   OPTIONS "USE_CUDA ON" "CMAKE_CUDA_ARCHITECTURE all"
           "CMAKE_CXX_FLAGS -w -std=c++17 -O3"
           "CMAKE_CUDA_FLAGS -w -std=c++17 -lstdc++fs -O3"
           "CMAKE_POSITION_INDEPENDENT_CODE OFF")
 
 set_property(TARGET ${PYMMG_DEPENDENCIES} APPEND PROPERTY INSTALL_RPATH
-                                                          "\${ORIGIN}")
+                                                          "\$ORIGIN")
 add_custom_target(pymmg_libs ALL DEPENDS ${PYMMG_DEPENDENCIES}
                   COMMENT "Compile PyMMG dependencies in ALL.")
 
