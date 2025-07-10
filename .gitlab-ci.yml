@@ -1,6 +1,7 @@
 stages:
   - lint
   - build
+  - test
   - deploy
 
 pre-commit:
@@ -49,6 +50,19 @@ build-cvmfs-lcg107-el9:
       - wheelhouse/*.whl
     expire_in: 1 week
 
+test-cvmfs-lcg107-el9:
+  tags:
+    - k8s-gpu
+  stage: test
+  image: gitlab-registry.cern.ch/linuxsupport/alma9-base
+  needs:
+    - build-cvmfs-lcg107-el9 # Ensure build has completed and get its artifacts
+  script:
+    - dnf -y install python3-pip
+    - pip install uv
+    - uv pip install wheelhouse/pymodulemapgraph*.whl
+    - python -c "import pymmg"
+
 deploy-wheel:
   tags:
     - k8s-default
@@ -57,6 +71,7 @@ deploy-wheel:
   needs:
     - pre-commit # Ensure pre-commit has passed
     - build-cvmfs-lcg107-el9 # Ensure build has completed and get its artifacts
+    - test-cvmfs-lcg107-el9 # Ensure tests have passed
   script:
     - |
       uv publish --publish-url \
