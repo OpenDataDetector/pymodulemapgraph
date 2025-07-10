@@ -61,6 +61,8 @@ test-cvmfs-lcg107-el9:
   script:
     - dnf -y install python3-pip
     - pip install uv
+    - uv venv .test
+    - source .test/bin/activate
     - uv pip install wheelhouse/pymodulemapgraph*.whl
     - python -c "import pymmg"
 
