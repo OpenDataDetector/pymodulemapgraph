@@ -109,11 +109,11 @@ ModuleMapGraph-${PYMMG_MMG_TAG_PREFIX}${PYMMG_VERSION}.tar.gz"
           "CMAKE_CUDA_FLAGS -w -std=c++17 -lstdc++fs -O3"
           "CMAKE_POSITION_INDEPENDENT_CODE OFF")
 
-if(PYMMG_PUBLIC_LINKS)
+foreach(lib ${PYMMG_PUBLIC_LINKS})
   foreach(PYMMG_TARGET ${PYMMG_DEPENDENCIES})
-    target_link_libraries(${PYMMG_TARGET} PUBLIC ${PYMMG_PUBLIC_LINKS})
+    target_link_libraries(${PYMMG_TARGET} ${lib})
   endforeach()
-endif()
+endforeach()
 set_property(TARGET ${PYMMG_DEPENDENCIES} APPEND PROPERTY INSTALL_RPATH
                                                           "${PYMMG_INSTALL_RPATH}")
 add_custom_target(pymmg_libs ALL DEPENDS ${PYMMG_DEPENDENCIES}
