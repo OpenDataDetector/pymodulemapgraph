@@ -48,6 +48,11 @@ set(MMG_TAG_PREFIX "")
 set(MMG_TARGZ_SHA256SUM
     "8a0e06eb3786bc10353044c7d9416226e0d9ef7548473a2f7e5ce7444a40d1be")
 
+# PYMMG_INSTALL_RPATH
+# -------------------
+# Set the RPATH for the PyMMG libraries.
+set(PYMMG_INSTALL_RPATH "\$ORIGIN" CACHE STRING "RPATH to define into PyMMG embedded libraries")
+
 # =====================================
 # DO NOT TOUCH ANYTHING BELOW THIS LINE (unless you know what you are doing)
 # =====================================
@@ -98,7 +103,7 @@ ModuleMapGraph-${PYMMG_MMG_TAG_PREFIX}${PYMMG_VERSION}.tar.gz"
           "CMAKE_POSITION_INDEPENDENT_CODE OFF")
 
 set_property(TARGET ${PYMMG_DEPENDENCIES} APPEND PROPERTY INSTALL_RPATH
-                                                          "\$ORIGIN")
+                                                          "${PYMMG_INSTALL_RPATH}")
 add_custom_target(pymmg_libs ALL DEPENDS ${PYMMG_DEPENDENCIES}
                   COMMENT "Compile PyMMG dependencies in ALL.")
 
