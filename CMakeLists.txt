@@ -53,6 +53,13 @@ set(MMG_TARGZ_SHA256SUM
 # Set the RPATH for the PyMMG libraries.
 set(PYMMG_INSTALL_RPATH "\$ORIGIN" CACHE STRING "RPATH to define into PyMMG embedded libraries")
 
+
+# PYMMG_PUBLIC_LINKS
+# -------------------
+# Define here the list of libraries that must be linked to PyMMG dependencies
+# as PUBLIC.
+set(PYMMG_PUBLIC_LINKS "" CACHE STRING "Public links for PyMMG dependencies")
+
 # =====================================
 # DO NOT TOUCH ANYTHING BELOW THIS LINE (unless you know what you are doing)
 # =====================================
@@ -102,6 +109,11 @@ ModuleMapGraph-${PYMMG_MMG_TAG_PREFIX}${PYMMG_VERSION}.tar.gz"
           "CMAKE_CUDA_FLAGS -w -std=c++17 -lstdc++fs -O3"
           "CMAKE_POSITION_INDEPENDENT_CODE OFF")
 
+if(PYMMG_PUBLIC_LINKS)
+  foreach(PYMMG_TARGET ${PYMMG_DEPENDENCIES})
+    target_link_libraries(${PYMMG_TARGET} PUBLIC ${PYMMG_PUBLIC_LINKS})
+  endforeach()
+endif()
 set_property(TARGET ${PYMMG_DEPENDENCIES} APPEND PROPERTY INSTALL_RPATH
                                                           "${PYMMG_INSTALL_RPATH}")
 add_custom_target(pymmg_libs ALL DEPENDS ${PYMMG_DEPENDENCIES}
