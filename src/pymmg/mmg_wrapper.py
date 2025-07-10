@@ -102,6 +102,6 @@ def build_edge_index(
     return edge_index
 
 
-def as_int_vector(pointer: IntPtr, size: int):
+def as_int_vector(pointer: IntPtr, size: int) -> torch.Tensor:
     arr = (pointer._type_ * size).from_address(ctypes.addressof(pointer.contents))
     return torch.frombuffer(arr, dtype=torch.int).view(size)
