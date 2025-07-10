@@ -35,7 +35,7 @@ build-cvmfs-lcg107-el9:
     - python -m uv tool install auditwheel --with patchelf
     - python -m uv build --sdist
     - python -m uv build --wheel dist/*.tar.gz
-    - python -m uv tool run auditwheel repair dist/*.whl
+    - python -m uv tool run auditwheel repair dist/*.whl --exclude '/cvmfs/*'
   artifacts:
     paths:
       - dist/*.whl
