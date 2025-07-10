@@ -7,6 +7,7 @@ pre-commit:
   tags:
     - k8s-default
   stage: lint
+  needs: []
   parallel:
     matrix:
       - PY_VERSION: ["3.10", "3.11", "3.12", "3.13"]
@@ -26,6 +27,7 @@ build-cvmfs-lcg107-el9:
     - k8s-gpu
   stage: build
   image: gitlab-registry.cern.ch/linuxsupport/alma9-base
+  needs: []
   script:
     - |
       dnf -y install --setopt=install_weak_deps=False --setopt=tsflags=nodocs \
