@@ -34,6 +34,8 @@ build-cvmfs-el9:
     - pip install uv
     - python -m uv tool install auditwheel --with patchelf
     - python -m uv build --sdist
+    - tar tvzf dist/*.tar.gz
+    - tar xzvf dist/pymmg*.tar.gz --wildcards 'pymmg*/src/pymmg/_version.py' -O
     - python -m uv build --wheel dist/*.tar.gz
     - python -m uv tool run auditwheel repair dist/*.whl
   artifacts:
