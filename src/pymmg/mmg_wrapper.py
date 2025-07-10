@@ -3,11 +3,13 @@ from __future__ import annotations
 import ctypes
 import logging
 import pathlib
+import typing
 
 import numpy as np
 import torch
 
-from .typing import GraphBuilderLib, IntPtr
+if typing.TYPE_CHECKING:
+    from .typing import GraphBuilderLib, IntPtr
 
 
 _LOGGER = logging.getLogger("pymmg")
