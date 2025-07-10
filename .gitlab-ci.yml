@@ -60,7 +60,7 @@ test-cvmfs-lcg107-el9:
   needs:
     - build-cvmfs-lcg107-el9 # Ensure build has completed and get its artifacts
   script:
-    - dnf -y install python3-pip
+    - dnf -y install python3-pip libicu
     - pip install uv
     - uv venv .test
     - source .test/bin/activate
