@@ -3,7 +3,7 @@ build-backend = "scikit_build_core.build"
 requires = [ "numpy", "scikit-build-core" ]
 
 [project]
-name = "pymmg"
+name = "pymodulemapgraph"
 
 description = "Python wrapper for the Module Map Graph Builder library"
 
