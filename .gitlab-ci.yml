@@ -55,13 +55,11 @@ deploy-wheel:
     - pre-commit # Ensure pre-commit has passed
     - build-cvmfs-lcg107-el9 # Ensure build has completed and get its artifacts
   script:
-    - uv tool install twine
-    - export TWINE_USERNAME="gitlab-ci-token"
-    - export TWINE_PASSWORD=$CI_JOB_TOKEN
     - |
-      uv tool run twine upload \
-      --repository-url $CI_SERVER_URL/api/v4/projects/$CI_PROJECT_ID/packages/pypi
-      dist/*.tar.gz \
-      wheelhouse/*.whl
+      uv publish --publish-url \
+      $CI_SERVER_URL/api/v4/projects/$CI_PROJECT_ID/packages/pypi \
+      --username "gitlab-ci-token" \
+      --password $CI_JOB_TOKEN \
+      dist/*.tar.gz wheelhouse/*.whl
   rules:
     - if: $CI_COMMIT_BRANCH == "main"
