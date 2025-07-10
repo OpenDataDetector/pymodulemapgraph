@@ -33,10 +33,12 @@ build-cvmfs-el9:
     - source /cvmfs/sft.cern.ch/lcg/views/LCG_107_cuda/x86_64-el9-gcc11-opt/setup.sh
     - pip install uv
     - python -m uv tool install auditwheel --with patchelf
-    - python -m uv build
+    - python -m uv build --sdist
+    - python -m uv build --wheel dist/*.tar.gz
     - python -m uv tool run auditwheel repair dist/*.whl
   artifacts:
     paths:
       - dist/*.whl
+      - dist/*.tar.gz
       - wheelhouse/*.whl
     expire_in: 1 week
