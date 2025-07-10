@@ -20,7 +20,7 @@ pre-commit:
     - if: $CI_COMMIT_BRANCH == "main"
     - if: $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main"
 
-build-cvmfs-el9:
+build-cvmfs-lcg107-el9:
   tags:
     - k8s-gpu
   stage: build
@@ -34,8 +34,6 @@ build-cvmfs-el9:
     - pip install uv
     - python -m uv tool install auditwheel --with patchelf
     - python -m uv build --sdist
-    - tar tvzf dist/*.tar.gz
-    - tar xzvf dist/pymmg*.tar.gz --wildcards 'pymmg*/src/pymmg/_version.py' -O
     - python -m uv build --wheel dist/*.tar.gz
     - python -m uv tool run auditwheel repair dist/*.whl
   artifacts:
