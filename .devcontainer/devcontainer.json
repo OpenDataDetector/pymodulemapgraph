@@ -1,7 +1,4 @@
 {
-    "build": {
-        "dockerfile": "Dockerfile"
-    },
     "customizations": {
         "vscode": {
             "extensions": [
@@ -12,7 +9,8 @@
                 "tamasfe.even-better-toml",
                 "ms-vscode.cpptools-extension-pack",
                 "ktnrg45.vscode-cython",
-                "github.vscode-github-actions"
+                "github.vscode-github-actions",
+                "GitLab.gitlab-workflow"
             ],
             "settings": {
                 "python.analysis.typeCheckingMode": "standard",
@@ -32,11 +30,13 @@
         "ghcr.io/devcontainers/features/git:1": {
             "ppa": "false",
             "version": "latest"
-        }
+        },
+        "ghcr.io/mamba-org/devcontainer-features/micromamba:1": {}
     },
     "hostRequirements": {
         "gpu": "optional"
     },
+    "image": "mcr.microsoft.com/devcontainers/base:bullseye",
     "name": "PyMMG",
     "postCreateCommand": ".devcontainer/setup.sh",
     "remoteUser": "pymmg"
