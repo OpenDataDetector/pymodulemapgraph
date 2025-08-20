@@ -9,7 +9,7 @@ import numpy as np
 import torch
 
 if typing.TYPE_CHECKING:
-    from .typing import EdgeLayerConnector, IntPtr
+    from .typing import EdgeLayerConnector
 
 
 _LOGGER = logging.getLogger("pymmg")
@@ -26,7 +26,7 @@ mmg_lib: EdgeLayerConnector = ctypes.CDLL(
 
 
 def init_edge_layer_connector(module_map_path: str) -> None:
-    options = (c_char_p * 8)(
+    options = (ctypes.c_char_p * 8)(
         b"EdgeLayerConnector.cu.exe",
         b"--gpu-nb-blocks=512",
         b"--gpu-core=0",

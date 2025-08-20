@@ -44,15 +44,15 @@ def init_graph_builder(module_map_path: str) -> None:
 
 
 def build_edge_index(
-    event_id: str,
     hit_id: torch.Tensor,
     hit_module_id: torch.Tensor,
     hit_x: torch.Tensor,
     hit_y: torch.Tensor,
     hit_z: torch.Tensor,
     nb_hits: int,
+    event_id: str | None = None,
 ) -> torch.Tensor:
-    eventID = ctypes.c_char_p(bytes(event_id, "utf-8"))
+    eventID = ctypes.c_char_p(bytes("" if event_id is None else event_id, "utf-8"))
     hitID = hit_id.numpy().astype(np.uint64)
     moduleID = hit_module_id.numpy().astype(np.uint64)
 
@@ -105,3 +105,19 @@ def build_edge_index(
 def as_int_vector(pointer: IntPtr, size: int) -> torch.Tensor:
     arr = (pointer._type_ * size).from_address(ctypes.addressof(pointer.contents))
     return torch.frombuffer(arr, dtype=torch.int).view(size)
+
+
+class GraphBuilder:
+    def __init__(self, module_map_path: str):
+        init_graph_builder(module_map_path)
+
+    def build_edge_index(
+        self,
+        hit_id: torch.Tensor,
+        hit_module_id: torch.Tensor,
+        hit_x: torch.Tensor,
+        hit_y: torch.Tensor,
+        hit_z: torch.Tensor,
+        nb_hits: int,
+    ) -> torch.Tensor:
+        return build_edge_index(hit_id, hit_module_id, hit_x, hit_y, hit_z, nb_hits)
