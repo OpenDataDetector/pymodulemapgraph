@@ -66,6 +66,7 @@ test-cvmfs-lcg107-el9:
     - source .test/bin/activate
     - uv pip install wheelhouse/pymodulemapgraph*.whl
     - python -c "import pymmg"
+    - python -m unittest discover
 
 deploy-wheel:
   tags:
