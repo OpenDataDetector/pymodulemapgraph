@@ -41,5 +41,4 @@ def load_event(event_path: str) -> Event:
     Load an event from a file path.
     """
     event: Event = torch.load(event_path)
-    assert isinstance(event, Event), "Loaded event does not match the Event protocol"
     return event
