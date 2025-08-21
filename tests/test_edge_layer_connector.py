@@ -18,7 +18,5 @@ class TestEdgeLayerConnector(unittest.TestCase):
         )
 
         # This should not raise an error
-        tracks = connector.build_tracks_one_evt(
-            event.hit_id, event.edge_index, event.edge_scores
-        )
+        tracks = connector.build_tracks_one_evt(event)
         # TODO test on tracks

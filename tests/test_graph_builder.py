@@ -26,7 +26,6 @@ class TestGraphBuilder(unittest.TestCase):
         )
 
         edge_index = builder.build_edge_index(
-            event.event_id,
             event.hit_id,
             event.hit_module_id,
             event.hit_x,
