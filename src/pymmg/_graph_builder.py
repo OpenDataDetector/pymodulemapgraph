@@ -9,7 +9,7 @@ import numpy as np
 import torch
 
 if typing.TYPE_CHECKING:
-    from .typing import GraphBuilderLib, IntPtr
+    from .typing import GraphBuilderLib, Uint64Ptr, IntPtr, DoublePtr
 
 
 _LOGGER = logging.getLogger("pymmg")
@@ -19,7 +19,7 @@ _CURRENT_DIR = _CURRENT_PATH.parent
 lib_path = _CURRENT_DIR / "libs" / "libCuPyGraphBuilder.so"
 _LOGGER.info("Loading %s", lib_path)
 
-mmg_lib: GraphBuilderLib = ctypes.CDLL(
+graph_builder_lib: GraphBuilderLib = ctypes.CDLL(
     str(lib_path),
     mode=ctypes.RTLD_GLOBAL,
 )  # type: ignore[assignment]
@@ -40,7 +40,7 @@ def init_graph_builder(module_map_path: str) -> None:
         b"--save-graph-on-disk-csv=False",
     )
 
-    mmg_lib.GraphBuilder(len(options), options)
+    graph_builder_lib.GraphBuilder(len(options), options)
 
 
 def build_edge_index(
@@ -60,16 +60,16 @@ def build_edge_index(
     y = hit_y.numpy().astype(np.float64)
     z = hit_z.numpy().astype(np.float64)
 
-    hitID_ptr = ctypes.cast(hitID.ctypes.data, ctypes.POINTER(ctypes.c_uint64))
-    moduleID_ptr = ctypes.cast(moduleID.ctypes.data, ctypes.POINTER(ctypes.c_uint64))
+    hitID_ptr = ctypes.cast(hitID.ctypes.data, Uint64Ptr)
+    moduleID_ptr = ctypes.cast(moduleID.ctypes.data, Uint64Ptr)
 
-    x_ptr = ctypes.cast(x.ctypes.data, ctypes.POINTER(ctypes.c_double))
-    y_ptr = ctypes.cast(y.ctypes.data, ctypes.POINTER(ctypes.c_double))
-    z_ptr = ctypes.cast(z.ctypes.data, ctypes.POINTER(ctypes.c_double))
+    x_ptr = ctypes.cast(x.ctypes.data, DoublePtr)
+    y_ptr = ctypes.cast(y.ctypes.data, DoublePtr)
+    z_ptr = ctypes.cast(z.ctypes.data, DoublePtr)
 
     size = ctypes.c_int(nb_hits)
 
-    mmg_lib.build(
+    graph_builder_lib.build(
         eventID,
         hitID_ptr,
         moduleID_ptr,
@@ -79,16 +79,16 @@ def build_edge_index(
         size,
     )
 
-    nb_edges = int(mmg_lib.nb_edges())
+    nb_edges = int(graph_builder_lib.nb_edges())
 
     src_malloc = torch.empty(nb_edges, dtype=torch.int)
-    src_int_ptr = ctypes.cast(src_malloc.data_ptr(), ctypes.POINTER(ctypes.c_int))
-    mmg_lib.ACORN_edge_source_cpu(src_int_ptr)
+    src_int_ptr = ctypes.cast(src_malloc.data_ptr(), IntPtr)
+    graph_builder_lib.ACORN_edge_source_cpu(src_int_ptr)
     src = as_int_vector(src_int_ptr, nb_edges)
 
     dst_malloc = torch.empty(nb_edges, dtype=torch.int)
-    dst_int_ptr = ctypes.cast(dst_malloc.data_ptr(), ctypes.POINTER(ctypes.c_int))
-    mmg_lib.ACORN_edge_target_cpu(dst_int_ptr)
+    dst_int_ptr = ctypes.cast(dst_malloc.data_ptr(), IntPtr)
+    graph_builder_lib.ACORN_edge_target_cpu(dst_int_ptr)
     dst = as_int_vector(dst_int_ptr, nb_edges)
 
     edge_index = torch.cat(
