@@ -22,7 +22,7 @@ class TestGraphBuilder(unittest.TestCase):
             "/eos/user/s/scaillou/ATLAS-P2-RUN4-03-00-00_Rel.24/model_store/ModuleMap/ModuleMap_rel24_ttbar_v9_89809evts_tol1e-10"
         )
         event = torch.load(
-            "/eos/user/s/scaillou/ATLAS-P2-RUN4-03-00-00_Rel.24/samples/example/ttbar_uncorr_pu200_v9_event000001150-graph.pyg"
+            "/eos/user/s/scaillou/ATLAS-P2-RUN4-03-00-00_Rel.24/samples/example/feature_store/ttbar_uncorr_pu200_v9_event000001150-graph.pyg"
         )
 
         edge_index = builder.build_edge_index(
