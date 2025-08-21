@@ -1,25 +1,22 @@
 from __future__ import annotations
 
 import ctypes
-import logging
 import pathlib
 import typing
 
 import numpy as np
 import torch
 
-from ._common import IntPtr, FloatPtr, Event
+from ._common import IntPtr, FloatPtr, Event, LOGGER
 
 if typing.TYPE_CHECKING:
     from .typing import EdgeLayerConnectorLib
 
 
-_LOGGER = logging.getLogger("pymmg")
-
 _CURRENT_PATH = pathlib.Path(__file__)
 _CURRENT_DIR = _CURRENT_PATH.parent
 lib_path = _CURRENT_DIR / "libs" / "libCuPyEdgeLayerConnector.so"
-_LOGGER.info("Loading %s", lib_path)
+LOGGER.info("Loading %s", lib_path)
 
 edge_layer_connector_lib: EdgeLayerConnectorLib = ctypes.CDLL(
     str(lib_path),

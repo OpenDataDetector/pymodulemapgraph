@@ -1,25 +1,22 @@
 from __future__ import annotations
 
 import ctypes
-import logging
 import pathlib
 import typing
 
 import numpy as np
 import torch
 
-from ._common import IntPtr, Uint64Ptr, DoublePtr
+from ._common import IntPtr, Uint64Ptr, DoublePtr, LOGGER
 
 if typing.TYPE_CHECKING:
     from .typing import GraphBuilderLib
 
 
-_LOGGER = logging.getLogger("pymmg")
-
 _CURRENT_PATH = pathlib.Path(__file__)
 _CURRENT_DIR = _CURRENT_PATH.parent
 lib_path = _CURRENT_DIR / "libs" / "libCuPyGraphBuilder.so"
-_LOGGER.info("Loading %s", lib_path)
+LOGGER.info("Loading %s", lib_path)
 
 graph_builder_lib: GraphBuilderLib = ctypes.CDLL(
     str(lib_path),

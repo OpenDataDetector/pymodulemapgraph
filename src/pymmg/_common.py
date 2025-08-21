@@ -1,5 +1,7 @@
 import ctypes
+import logging
 import typing as t
+
 import torch
 
 if t.TYPE_CHECKING:
@@ -42,3 +44,6 @@ def load_event(event_path: str) -> Event:
     """
     event: Event = torch.load(event_path)
     return event
+
+
+LOGGER = logging.getLogger("pymmg")
