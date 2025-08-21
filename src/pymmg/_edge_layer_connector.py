@@ -8,8 +8,10 @@ import typing
 import numpy as np
 import torch
 
+from ._common import IntPtr, FloatPtr
+
 if typing.TYPE_CHECKING:
-    from .typing import EdgeLayerConnectorLib, IntPtr, FloatPtr
+    from .typing import EdgeLayerConnectorLib
 
 
 _LOGGER = logging.getLogger("pymmg")
@@ -44,24 +46,26 @@ def trim_trailing_zeros(seq: torch.Tensor):
     non_zero = (seq != 0).nonzero(as_tuple=True)[0]
     if len(non_zero) == 0:
         return seq[:0]
-    last_idx = non_zero[-1].item() + 1
+    last_idx = int(non_zero[-1].item()) + 1
     return seq[:last_idx]
 
 
-def write_tensors_to_file(tensors, filename):
+def write_tensors_to_file(tensors: typing.Sequence[torch.Tensor], filename: str):  # type: ignore[deprecated]
     with open(filename, "w") as f:
         for t in tensors:
-            values = t.tolist()
+            values: list[typing.Union[float, int]] = t.tolist()  # type: ignore[assignment,deprecated]
             line = " ".join(str(v) for v in values)
-            f.write(line + "\n")
+            assert f.write(line + "\n") == len(line) + 1, "Write error"
 
 
-def as_vector(pointer, size, torch_type):
+def as_vector(pointer: IntPtr, size: int, torch_type: torch.dtype) -> torch.Tensor:
     arr = (pointer._type_ * size).from_address(ctypes.addressof(pointer.contents))
     return torch.frombuffer(arr, dtype=torch_type).view(size)
 
 
-def build_tracks_one_evt(hit_id, edge_index, edge_scores):
+def build_tracks_one_evt(
+    hit_id: torch.Tensor, edge_index: torch.Tensor, edge_scores: torch.Tensor
+):
     src, dst = edge_index
     vertices = hit_id.numpy().astype(np.int32)
     edges_source = src.numpy().astype(np.int32)
@@ -103,20 +107,31 @@ def build_tracks_one_evt(hit_id, edge_index, edge_scores):
     print("hits = ", tracks_py)
 
     tracks = torch.split(tracks_py, max_hits_per_track)
-    tracks = [trim_trailing_zeros(track) for track in tracks]
-    print("tracks = ", tracks[:10])
+    track_list = [trim_trailing_zeros(track) for track in tracks]
+    print("tracks = ", track_list[:10])
 
     # return tracks
 
     # test
-    write_tensors_to_file(tracks, "tracks.txt")
+    write_tensors_to_file(track_list, "tracks.txt")
 
     edge_layer_connector_lib.Destructor()
+
+
+class Event(typing.Protocol):
+    @property
+    def hit_id(self) -> torch.Tensor: ...
+
+    @property
+    def edge_index(self) -> torch.Tensor: ...
+
+    @property
+    def edge_scores(self) -> torch.Tensor: ...
 
 
 class EdgeLayerConnector:
     def __init__(self):  # TODO : handle arguments
         init_edge_layer_connector()
 
-    def build_tracks_one_evt(self, event):
+    def build_tracks_one_evt(self, event: Event):
         return build_tracks_one_evt(event.hit_id, event.edge_index, event.edge_scores)

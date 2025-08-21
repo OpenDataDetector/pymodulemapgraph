@@ -4,7 +4,7 @@ import ctypes
 
 import typing as t
 
-from ._common import IntPtr, FloatPtr
+from .._common import IntPtr, FloatPtr
 
 class EdgeLayerConnectorLib(t.Protocol):
     @staticmethod

@@ -8,8 +8,10 @@ import typing
 import numpy as np
 import torch
 
+from ._common import IntPtr, Uint64Ptr, DoublePtr
+
 if typing.TYPE_CHECKING:
-    from .typing import GraphBuilderLib, Uint64Ptr, IntPtr, DoublePtr
+    from .typing import GraphBuilderLib
 
 
 _LOGGER = logging.getLogger("pymmg")

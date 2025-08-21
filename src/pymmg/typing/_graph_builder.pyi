@@ -4,7 +4,7 @@ import ctypes
 
 import typing as t
 
-from ._common import IntPtr, Uint64Ptr, DoublePtr
+from .._common import IntPtr, Uint64Ptr, DoublePtr
 
 class GraphBuilderLib(t.Protocol):
     @staticmethod
