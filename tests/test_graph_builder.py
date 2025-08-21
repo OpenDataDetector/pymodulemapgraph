@@ -1,9 +1,8 @@
 import unittest
-import torch
 
 # from torch_geometric.data import Data
 
-from pymmg import GraphBuilder
+from pymmg import GraphBuilder, load_event
 
 
 class TestGraphBuilder(unittest.TestCase):
@@ -21,7 +20,7 @@ class TestGraphBuilder(unittest.TestCase):
         builder = GraphBuilder(
             "/eos/atlas/atlascerngroupdisk/perf-idtracking/GNN4ITk/PyModuleMapGraph_CI/ATLAS-P2-RUN4-03-00-00_Rel.24/model_store/ModuleMap/ModuleMap_rel24_ttbar_v9_89809evts_tol1e-10"
         )
-        event = torch.load(
+        event = load_event(
             "/eos/atlas/atlascerngroupdisk/perf-idtracking/GNN4ITk/PyModuleMapGraph_CI/ATLAS-P2-RUN4-03-00-00_Rel.24/samples/example/feature_store/ttbar_uncorr_pu200_v9_event000001150-graph.pyg"
         )
 
@@ -33,7 +32,6 @@ class TestGraphBuilder(unittest.TestCase):
             event.hit_z,
             event.hit_id.shape[0],
         )
-        self.assertEqual(edge_index.shape[1], 2)
         self.assertEqual(
-            edge_index.shape[0], 1244584  # TODO find clever
+            edge_index.shape, (2, 1244584)
         )  # Example value, adjust as needed

@@ -8,7 +8,7 @@ import typing
 import numpy as np
 import torch
 
-from ._common import IntPtr, FloatPtr
+from ._common import IntPtr, FloatPtr, Event
 
 if typing.TYPE_CHECKING:
     from .typing import EdgeLayerConnectorLib
@@ -116,17 +116,6 @@ def build_tracks_one_evt(
     write_tensors_to_file(track_list, "tracks.txt")
 
     edge_layer_connector_lib.Destructor()
-
-
-class Event(typing.Protocol):
-    @property
-    def hit_id(self) -> torch.Tensor: ...
-
-    @property
-    def edge_index(self) -> torch.Tensor: ...
-
-    @property
-    def edge_scores(self) -> torch.Tensor: ...
 
 
 class EdgeLayerConnector:
