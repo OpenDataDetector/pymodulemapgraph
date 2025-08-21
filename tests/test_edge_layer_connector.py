@@ -14,7 +14,7 @@ class TestEdgeLayerConnector(unittest.TestCase):
         # Test building tracks for one event with dummy data
         connector = EdgeLayerConnector()
         event = torch.load(
-            "/eos/user/s/scaillou/ATLAS-P2-RUN4-03-00-00_Rel.24/samples/example/gnn/event000001150-graph.pyg"
+            "/eos/atlas/atlascerngroupdisk/perf-idtracking/GNN4ITk/PyModuleMapGraph_CI/ATLAS-P2-RUN4-03-00-00_Rel.24/samples/example/gnn/event000001150.pyg"
         )
 
         # This should not raise an error
