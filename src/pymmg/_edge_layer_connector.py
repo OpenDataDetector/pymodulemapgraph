@@ -9,7 +9,7 @@ import numpy as np
 import torch
 
 if typing.TYPE_CHECKING:
-    from .typing import EdgeLayerConnector
+    from .typing import EdgeLayerConnectorLib, IntPtr, FloatPtr
 
 
 _LOGGER = logging.getLogger("pymmg")
@@ -19,7 +19,7 @@ _CURRENT_DIR = _CURRENT_PATH.parent
 lib_path = _CURRENT_DIR / "libs" / "libCuPyEdgeLayerConnector.so"
 _LOGGER.info("Loading %s", lib_path)
 
-mmg_lib: EdgeLayerConnector = ctypes.CDLL(
+edge_layer_connector_lib: EdgeLayerConnectorLib = ctypes.CDLL(
     str(lib_path),
     mode=ctypes.RTLD_GLOBAL,
 )  # type: ignore[assignment]
@@ -37,7 +37,7 @@ def init_edge_layer_connector(module_map_path: str) -> None:
         b"--output-dir=OUTPUT_DIR_GEN",
     )
 
-    EdgeLayerConnector.EdgeLayerConnector(len(options), options)
+    edge_layer_connector_lib.EdgeLayerConnector(len(options), options)
 
 
 def trim_trailing_zeros(seq: torch.Tensor):
@@ -70,18 +70,12 @@ def build_tracks_one_evt(hit_id, edge_index, edge_scores):
     nb_vertices = len(vertices)
     nb_edges = len(edges_source)
 
-    vertices_ptr = ctypes.cast(vertices.ctypes.data, ctypes.POINTER(ctypes.c_int))
-    edges_source_ptr = ctypes.cast(
-        edges_source.ctypes.data, ctypes.POINTER(ctypes.c_int)
-    )
-    edges_target_ptr = ctypes.cast(
-        edges_target.ctypes.data, ctypes.POINTER(ctypes.c_int)
-    )
-    edges_weight_ptr = ctypes.cast(
-        edges_weight.ctypes.data, ctypes.POINTER(ctypes.c_float)
-    )
+    vertices_ptr = ctypes.cast(vertices.ctypes.data, IntPtr)
+    edges_source_ptr = ctypes.cast(edges_source.ctypes.data, IntPtr)
+    edges_target_ptr = ctypes.cast(edges_target.ctypes.data, IntPtr)
+    edges_weight_ptr = ctypes.cast(edges_weight.ctypes.data, FloatPtr)
 
-    EdgeLayerConnector.build_graph(
+    edge_layer_connector_lib.build_graph(
         vertices_ptr,
         nb_vertices,
         edges_source_ptr,
@@ -90,21 +84,21 @@ def build_tracks_one_evt(hit_id, edge_index, edge_scores):
         nb_edges,
     )
 
-    EdgeLayerConnector.build_tracks()
-    EdgeLayerConnector.filter()
-    nb_tracks = EdgeLayerConnector.nb_tracks()
+    edge_layer_connector_lib.build_tracks()
+    edge_layer_connector_lib.filter()
+    nb_tracks = edge_layer_connector_lib.nb_tracks()
     print("nb tracks = ", nb_tracks)
 
     v = torch.empty(nb_tracks, dtype=torch.int)
-    nb_hits_ptr = ctypes.cast(v.data_ptr(), ctypes.POINTER(ctypes.c_int))
-    EdgeLayerConnector.nb_hits_per_track(nb_hits_ptr)
+    nb_hits_ptr = ctypes.cast(v.data_ptr(), IntPtr)
+    edge_layer_connector_lib.nb_hits_per_track(nb_hits_ptr)
     nb_hits_py = as_vector(nb_hits_ptr, nb_tracks, torch.int)
     print("first nb hits = ", nb_hits_py)
 
-    max_hits_per_track = EdgeLayerConnector.max_hits_per_track()
+    max_hits_per_track = edge_layer_connector_lib.max_hits_per_track()
     w = torch.empty(nb_tracks * max_hits_per_track, dtype=torch.int)
-    tracks_ptr = ctypes.cast(w.data_ptr(), ctypes.POINTER(ctypes.c_int))
-    EdgeLayerConnector.tracks(tracks_ptr)
+    tracks_ptr = ctypes.cast(w.data_ptr(), IntPtr)
+    edge_layer_connector_lib.tracks(tracks_ptr)
     tracks_py = as_vector(tracks_ptr, nb_tracks * max_hits_per_track, torch.int)
     print("hits = ", tracks_py)
 
@@ -117,4 +111,4 @@ def build_tracks_one_evt(hit_id, edge_index, edge_scores):
     # test
     write_tensors_to_file(tracks, "tracks.txt")
 
-    EdgeLayerConnector.Destructor()
+    edge_layer_connector_lib.Destructor()
