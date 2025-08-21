@@ -122,5 +122,8 @@ class EdgeLayerConnector:
     def __init__(self):  # TODO : handle arguments
         init_edge_layer_connector()
 
+    def __del__(self):
+        edge_layer_connector_lib.Destructor()
+
     def build_tracks_one_evt(self, event: Event):
         return build_tracks_one_evt(event.hit_id, event.edge_index, event.edge_scores)

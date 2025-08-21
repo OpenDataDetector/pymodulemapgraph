@@ -113,6 +113,9 @@ class GraphBuilder:
     def __init__(self, module_map_path: str):
         init_graph_builder(module_map_path)
 
+    def __del__(self):
+        graph_builder_lib.Destructor()
+
     def build_edge_index(
         self,
         hit_id: torch.Tensor,
