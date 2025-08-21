@@ -17,7 +17,7 @@ class TestEdgeLayerConnector(unittest.TestCase):
         connector = EdgeLayerConnector()
 
         event_path = get_data_path(
-            "ATLAS-P2-RUN4-03-00-00_Rel.24/samples/example/gnn/event000001150.py"
+            "ATLAS-P2-RUN4-03-00-00_Rel.24/samples/example/gnn/event000001150.pyg"
         )
         if event_path is None:
             self.skipTest("Data path not found for event file")

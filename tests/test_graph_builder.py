@@ -9,7 +9,8 @@ from .common import get_data_path
 class TestGraphBuilder(unittest.TestCase):
     def setUp(self) -> None:
         module_map_path = get_data_path(
-            "ATLAS-P2-RUN4-03-00-00_Rel.24/model_store/ModuleMap/ModuleMap_rel24_ttbar_v9_89809evts_tol1e-10"
+            "ATLAS-P2-RUN4-03-00-00_Rel.24/model_store/ModuleMap/ModuleMap_rel24_ttbar_v9_89809evts_tol1e-10",
+            suffixes=[".doublets.root", ".triplets.root"],
         )
         if module_map_path is None:
             self.skipTest("Module map path not found")

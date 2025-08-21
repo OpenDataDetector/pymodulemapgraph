@@ -4,7 +4,7 @@ import pathlib
 from pymmg import LOGGER
 
 
-def get_data_path(subpath: str) -> str | None:
+def get_data_path(subpath: str, suffixes: list[str] | None = None) -> str | None:
     """
     Get the path to a pymmg tests input file.
     """
@@ -22,10 +22,14 @@ def get_data_path(subpath: str) -> str | None:
 
     for base in known_bases:
         LOGGER.debug("Checking base path: %s", base)
-        path = pathlib.Path(base) / subpath
-        if path.exists():
-            LOGGER.debug("Found data path: %s", path)
-            return str(path)
+        tested_paths = (
+            [pathlib.Path(base) / subpath]
+            if not suffixes
+            else [pathlib.Path(base) / (subpath + suffix) for suffix in suffixes]
+        )
+        if all(path.exists() for path in tested_paths):
+            LOGGER.debug("Found data path: %s/%s", base, subpath)
+            return str(pathlib.Path(base) / subpath)
 
     LOGGER.warning("Data path not found for: %s", subpath)
     return None
