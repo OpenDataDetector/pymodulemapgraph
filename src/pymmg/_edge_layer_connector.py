@@ -25,7 +25,7 @@ edge_layer_connector_lib: EdgeLayerConnectorLib = ctypes.CDLL(
 )  # type: ignore[assignment]
 
 
-def init_edge_layer_connector(module_map_path: str) -> None:
+def init_edge_layer_connector() -> None:  # TODO : handle arguments
     options = (ctypes.c_char_p * 8)(
         b"EdgeLayerConnector.cu.exe",
         b"--gpu-nb-blocks=512",
@@ -112,3 +112,11 @@ def build_tracks_one_evt(hit_id, edge_index, edge_scores):
     write_tensors_to_file(tracks, "tracks.txt")
 
     edge_layer_connector_lib.Destructor()
+
+
+class EdgeLayerConnector:
+    def __init__(self):  # TODO : handle arguments
+        init_edge_layer_connector()
+
+    def build_tracks_one_evt(self, event):
+        return build_tracks_one_evt(event.hit_id, event.edge_index, event.edge_scores)
