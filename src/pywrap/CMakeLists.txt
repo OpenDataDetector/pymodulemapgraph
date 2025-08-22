@@ -1,3 +1,11 @@
+# Set C++ standard
+set(CMAKE_CXX_STANDARD 20 CACHE STRING "C++ standard used for compiling")
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+set(CMAKE_POSITION_INDEPENDENT_CODE OFF)
+
+
+
 set(CMAKE_CUDA_FLAGS "${CMAKE_CUDA_FLAGS} --extended-lambda")
 add_library(
     ManyGraphBuilder SHARED

@@ -105,8 +105,8 @@ ModuleMapGraph-${PYMMG_MMG_TAG_PREFIX}${PYMMG_VERSION}.tar.gz"
   EXCLUDE_FROM_ALL ON
   PATCHES "patches/MMG/01_profiler.patch"
   OPTIONS "USE_CUDA ON" "CMAKE_CUDA_ARCHITECTURE all"
-          "CMAKE_CXX_FLAGS -w -std=c++17 -O3"
-          "CMAKE_CUDA_FLAGS -w -std=c++17 -lstdc++fs -O3"
+          "CMAKE_CXX_FLAGS -w -O3"
+          "CMAKE_CUDA_FLAGS -w -lstdc++fs -O3"
           "CMAKE_POSITION_INDEPENDENT_CODE OFF")
 
 foreach(lib ${PYMMG_PUBLIC_LINKS})
