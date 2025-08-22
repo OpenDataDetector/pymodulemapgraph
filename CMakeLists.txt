@@ -26,7 +26,7 @@ execute_process(
 # PYMMG_DEPENDENCIES
 # ------------------
 # Define here the list of MMG libraries that must be embedded into PyMMG
-set(PYMMG_DEPENDENCIES CuPyGraphBuilder GPU CuPyEdgeLayerConnector)
+set(PYMMG_DEPENDENCIES GPU)
 
 # MMG_TAG_PREFIX
 # --------------

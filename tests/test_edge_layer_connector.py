@@ -25,7 +25,6 @@ class TestEdgeLayerConnector(unittest.TestCase):
         event = torch.load(event_path)
 
         # This should not raise an error
-        tracks = connector.build_tracks_one_evt(event)
+        _tracks = connector.build_tracks_one_evt(event)
         # TODO test on tracks
         del connector
-
