@@ -39,12 +39,12 @@ set(MMG_TAG_PREFIX "")
 # -------------------
 # Checksum of the .tar.gz file associated to the current MMG version
 #
-# To obtain it (replace 0.1.14 by actual MMG version):
+# To obtain it (replace 1.0.14 by actual MMG version):
 #
 # * wget
-#   "https://gitlab.cern.ch/gnn4itkteam/ModuleMapGraph/-/archive/0.1.14/ModuleMapGraph-0.1.14.tar.gz"
-# * sha256sum ModuleMapGraph-0.1.14.tar.gz
-# * rm ModuleMapGraph-0.1.14.tar.gz
+#   "https://gitlab.cern.ch/gnn4itkteam/ModuleMapGraph/-/archive/1.0.14/ModuleMapGraph-1.0.14.tar.gz"
+# * sha256sum ModuleMapGraph-1.0.14.tar.gz
+# * rm ModuleMapGraph-1.0.14.tar.gz
 set(MMG_TARGZ_SHA256SUM
     "8a0e06eb3786bc10353044c7d9416226e0d9ef7548473a2f7e5ce7444a40d1be")
 
