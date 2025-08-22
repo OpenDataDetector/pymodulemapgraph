@@ -27,5 +27,5 @@ class TestEdgeLayerConnector(unittest.TestCase):
         # This should not raise an error
         tracks = connector.build_tracks_one_evt(event)
         # TODO test on tracks
-
         del connector
+

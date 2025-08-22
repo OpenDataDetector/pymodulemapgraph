@@ -9,23 +9,22 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  **********************************************************************/
 
-#include <cuda.h>
-#include <cuda_runtime_api.h>
+#include <utility>
+#include <cstdio>
 #include <time.h>
-
-#include <CUDA_edges>
-#include <CUDA_error_check>
+#include <iostream>
+#include <string>
+#include <boost/program_options.hpp>
+#include <common_options>
+#include <parameters>
+#include <colors>
 #include <CUDA_graph_creator>
 #include <CUDA_nodes>
-#include <boost/program_options.hpp>
-#include <colors>
-#include <common_options>
-#include <cstdio>
-#include <iostream>
-#include <parameters>
-#include <string>
-#include <utility>
-// #include <torch/extension.h>
+#include <CUDA_edges>
+#include <CUDA_error_check>
+#include <cuda.h>
+#include <cuda_runtime_api.h>
+
 
 extern "C" {
 
@@ -73,7 +72,7 @@ void* GraphBuilder(int argc, char* argv[], int* status = nullptr)
   std::cout << red << "MMG: build Graphs on GPU" << reset;
   std::cout << red << "------------------------" << reset;
 
-  bool ACORN;
+  bool ACORN = true;
   data->_graph = new CUDA_graph_creator<data_type1, data_type2>(vm, ACORN);
   data->_nb_events = (*data->_graph).nb_events();
   std::cout << yellow << "nb events for wrapper = " << data->_nb_events

@@ -13,7 +13,8 @@ add_library(
 )
 
 target_link_libraries(ManyGraphBuilder GPU)
-target_compile_features (CuPyGraphBuilder INTERFACE cxx_std_20)
+target_compile_features (ManyGraphBuilder INTERFACE cxx_std_20)
 set_target_properties(ManyGraphBuilder PROPERTIES VERSION ${PyMMG_VERSION} SOVERSION ${PyMMG_VERSION_MAJOR} BUILD_WITH_INSTALL_RPATH ON INSTALL_RPATH_USE_LINK_PATH ON)
-
-install(TARGETS ManyGraphBuilder DESTINATION pymmg/libs)
+set_property(TARGET ManyGraphBuilder APPEND PROPERTY INSTALL_RPATH
+                                                          "${PYMMG_INSTALL_RPATH}")
+install(TARGETS ManyGraphBuilder DESTINATION ${LIBS_OUTPUT_DIRECTORY})
