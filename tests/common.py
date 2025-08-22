@@ -28,8 +28,9 @@ def get_data_path(subpath: str, suffixes: list[str] | None = None) -> str | None
             else [pathlib.Path(base) / (subpath + suffix) for suffix in suffixes]
         )
         if all(path.exists() for path in tested_paths):
-            LOGGER.debug("Found data path: %s/%s", base, subpath)
-            return str(pathlib.Path(base) / subpath)
+            final_path = str(pathlib.Path(base) / subpath)
+            LOGGER.debug("Found data path: %s", final_path)
+            return final_path
 
     LOGGER.warning("Data path not found for: %s", subpath)
     return None
