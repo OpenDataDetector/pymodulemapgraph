@@ -9,8 +9,6 @@ import torch
 from ._common import IntPtr, DoublePtr, Event
 from ._libs import edge_layer_connector_lib
 
-if typing.TYPE_CHECKING:
-    from .typing import EdgeLayerConnectorLib
 
 def _trim_trailing_zeros(seq: torch.Tensor):
     non_zero = (seq != 0).nonzero(as_tuple=True)[0]

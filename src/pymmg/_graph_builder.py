@@ -8,6 +8,7 @@ import torch
 from ._common import IntPtr, Uint64Ptr, DoublePtr, LOGGER
 from ._libs import graph_builder_lib
 
+
 class GraphBuilder:
     _handle: ctypes.c_void_p
 
