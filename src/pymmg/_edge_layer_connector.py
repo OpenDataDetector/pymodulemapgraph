@@ -1,28 +1,16 @@
 from __future__ import annotations
 
 import ctypes
-import pathlib
 import typing
 
 import numpy as np
 import torch
 
-from ._common import IntPtr, DoublePtr, Event, LOGGER
+from ._common import IntPtr, DoublePtr, Event
+from ._libs import edge_layer_connector_lib
 
 if typing.TYPE_CHECKING:
     from .typing import EdgeLayerConnectorLib
-
-
-_CURRENT_PATH = pathlib.Path(__file__)
-_CURRENT_DIR = _CURRENT_PATH.parent
-lib_path = _CURRENT_DIR / "libs" / "libManyEdgeLayerConnector.so"
-LOGGER.info("Loading %s", lib_path)
-
-edge_layer_connector_lib: EdgeLayerConnectorLib = ctypes.CDLL(
-    str(lib_path),
-    mode=ctypes.RTLD_GLOBAL,
-)  # type: ignore[assignment]
-
 
 def _trim_trailing_zeros(seq: torch.Tensor):
     non_zero = (seq != 0).nonzero(as_tuple=True)[0]
@@ -67,7 +55,7 @@ class EdgeLayerConnector:
     def __del__(self):
         edge_layer_connector_lib.Destructor(self._handle)
 
-    def build_tracks_one_evt(self, event: Event):
+    def build_tracks_one_evt(self, event: Event, write_to: str | None = None):
         hit_id = event.hit_id
         edge_index = event.edge_index
         edge_scores = event.edge_scores
@@ -122,4 +110,5 @@ class EdgeLayerConnector:
         # return tracks
 
         # test
-        _write_tensors_to_file(track_list, "tracks.txt")
+        if write_to is not None:
+            _write_tensors_to_file(track_list, write_to)

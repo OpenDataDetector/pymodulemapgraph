@@ -1,28 +1,12 @@
 from __future__ import annotations
 
 import ctypes
-import pathlib
-import typing
 
 import numpy as np
 import torch
 
 from ._common import IntPtr, Uint64Ptr, DoublePtr, LOGGER
-
-if typing.TYPE_CHECKING:
-    from .typing import GraphBuilderLib
-
-
-_CURRENT_PATH = pathlib.Path(__file__)
-_CURRENT_DIR = _CURRENT_PATH.parent
-lib_path = _CURRENT_DIR / "libs" / "libManyGraphBuilder.so"
-LOGGER.info("Loading %s", lib_path)
-
-graph_builder_lib: GraphBuilderLib = ctypes.CDLL(
-    str(lib_path),
-    mode=ctypes.RTLD_GLOBAL,
-)  # type: ignore[assignment]
-
+from ._libs import graph_builder_lib
 
 class GraphBuilder:
     _handle: ctypes.c_void_p
