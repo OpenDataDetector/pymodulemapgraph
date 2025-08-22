@@ -6,7 +6,7 @@
 # ---- CMake related definitions ----
 cmake_minimum_required(VERSION 3.23...3.31)
 
-project(PyMMG VERSION ${SKBUILD_PROJECT_VERSION} LANGUAGES CUDA)
+project(PyMMG VERSION ${SKBUILD_PROJECT_VERSION} LANGUAGES CXX CUDA)
 
 # ---- Extract version from the project version ----
 find_package(Python REQUIRED COMPONENTS Interpreter)
@@ -120,3 +120,6 @@ add_custom_target(pymmg_libs ALL DEPENDS ${PYMMG_DEPENDENCIES}
                   COMMENT "Compile PyMMG dependencies in ALL.")
 
 install(TARGETS ${PYMMG_DEPENDENCIES} DESTINATION pymmg/libs)
+
+# ---- Compile local targets ----
+add_subdirectory(src/pywrap)

@@ -7,7 +7,9 @@ from .common import get_data_path
 
 
 class TestGraphBuilder(unittest.TestCase):
-    def setUp(self) -> None:
+    module_map_path: str = ""
+
+    def setUp(self):
         module_map_path = get_data_path(
             "ATLAS-P2-RUN4-03-00-00_Rel.24/model_store/ModuleMap/ModuleMap_rel24_ttbar_v9_89809evts_tol1e-10",
             suffixes=[".doublets.root", ".triplets.root"],
@@ -20,11 +22,10 @@ class TestGraphBuilder(unittest.TestCase):
 
     def test_graph_builder(self):
         # Test initialization with a dummy module map path
-        builder = GraphBuilder(self.module_map_path)
+        _ = GraphBuilder(self.module_map_path)
         self.assertTrue(
             True
         )  # Placeholder assertion, as we cannot verify the internal state
-        del builder
 
     def test_build_edge_index(self):
         # Test building edge index with dummy data
@@ -47,5 +48,3 @@ class TestGraphBuilder(unittest.TestCase):
         self.assertEqual(
             edge_index.shape, (2, 1244584)
         )  # Example value, adjust as needed
-
-        del builder
