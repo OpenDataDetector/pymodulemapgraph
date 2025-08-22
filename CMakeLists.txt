@@ -122,7 +122,7 @@ add_custom_target(pymmg_libs ALL DEPENDS ${PYMMG_DEPENDENCIES}
 if(SKBUILD_STATE STREQUAL "editable")
   set(LIBS_OUTPUT_DIRECTORY "${PyMMG_SOURCE_DIR}/src/pymmg/libs")
 else()
-  set(LIBS_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/pymmg/libs")
+  set(LIBS_OUTPUT_DIRECTORY "pymmg/libs")
 endif()
 message(STATUS "Libraries will be installed to: ${LIBS_OUTPUT_DIRECTORY}")
 
