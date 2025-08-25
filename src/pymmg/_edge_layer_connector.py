@@ -7,7 +7,7 @@ import numpy as np
 import torch
 
 from ._common import IntPtr, DoublePtr, Event
-from ._libs import edge_layer_connector_lib
+from ._libs import pymmg_wrap_lib
 
 
 def _trim_trailing_zeros(seq: torch.Tensor):
@@ -46,12 +46,12 @@ class EdgeLayerConnector:
             b"--output-dir=OUTPUT_DIR_GEN",
         )
 
-        self._handle = edge_layer_connector_lib.EdgeLayerConnector(
+        self._handle = pymmg_wrap_lib.elc_EdgeLayerConnector(
             ctypes.c_int(len(options)), options
         )
 
     def __del__(self):
-        edge_layer_connector_lib.Destructor(self._handle)
+        pymmg_wrap_lib.elc_Destructor(self._handle)
 
     def build_tracks_one_evt(self, event: Event, write_to: str | None = None):
         hit_id = event.hit_id
@@ -71,7 +71,7 @@ class EdgeLayerConnector:
         edges_target_ptr = ctypes.cast(edges_target.ctypes.data, IntPtr)
         edges_weight_ptr = ctypes.cast(edges_weight.ctypes.data, DoublePtr)
 
-        edge_layer_connector_lib.build_graph(
+        pymmg_wrap_lib.elc_build_graph(
             self._handle,
             vertices_ptr,
             ctypes.c_int(nb_vertices),
@@ -81,23 +81,21 @@ class EdgeLayerConnector:
             ctypes.c_int(nb_edges),
         )
 
-        edge_layer_connector_lib.build_tracks(self._handle)
-        edge_layer_connector_lib.filter(self._handle)
-        nb_tracks = int(edge_layer_connector_lib.nb_tracks(self._handle))
+        pymmg_wrap_lib.elc_build_tracks(self._handle)
+        pymmg_wrap_lib.elc_filter(self._handle)
+        nb_tracks = int(pymmg_wrap_lib.elc_nb_tracks(self._handle))
         print("nb tracks = ", nb_tracks)
 
         v = torch.empty(nb_tracks, dtype=torch.int)
         nb_hits_ptr = ctypes.cast(v.data_ptr(), IntPtr)
-        edge_layer_connector_lib.nb_hits_per_track(self._handle, nb_hits_ptr)
+        pymmg_wrap_lib.elc_nb_hits_per_track(self._handle, nb_hits_ptr)
         nb_hits_py = _as_vector(nb_hits_ptr, nb_tracks, torch.int)
         print("first nb hits = ", nb_hits_py)
 
-        max_hits_per_track = int(
-            edge_layer_connector_lib.max_hits_per_track(self._handle)
-        )
+        max_hits_per_track = int(pymmg_wrap_lib.elc_max_hits_per_track(self._handle))
         w = torch.empty(nb_tracks * max_hits_per_track, dtype=torch.int)
         tracks_ptr = ctypes.cast(w.data_ptr(), IntPtr)
-        edge_layer_connector_lib.tracks(self._handle, tracks_ptr)
+        pymmg_wrap_lib.elc_tracks(self._handle, tracks_ptr)
         tracks_py = _as_vector(tracks_ptr, nb_tracks * max_hits_per_track, torch.int)
         print("hits = ", tracks_py)
 

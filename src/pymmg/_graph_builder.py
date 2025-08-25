@@ -6,7 +6,7 @@ import numpy as np
 import torch
 
 from ._common import IntPtr, Uint64Ptr, DoublePtr, LOGGER
-from ._libs import graph_builder_lib
+from ._libs import pymmg_wrap_lib
 
 
 class GraphBuilder:
@@ -27,20 +27,20 @@ class GraphBuilder:
             b"--save-graph-on-disk-csv=False",
         )
 
-        self._handle = graph_builder_lib.GraphBuilder(
+        self._handle = pymmg_wrap_lib.gb_GraphBuilder(
             ctypes.c_int(len(options)), options
         )
 
     def __del__(self):
-        result = graph_builder_lib.Destructor(self._handle)
+        result = pymmg_wrap_lib.gb_Destructor(self._handle)
         if int(result) != 0:
             LOGGER.error("Failed to destroy GraphBuilder instance")
 
     def nb_nodes(self) -> int:
-        return int(graph_builder_lib.nb_nodes(self._handle))
+        return int(pymmg_wrap_lib.gb_nb_nodes(self._handle))
 
     def nb_edges(self) -> int:
-        return int(graph_builder_lib.nb_edges(self._handle))
+        return int(pymmg_wrap_lib.gb_nb_edges(self._handle))
 
     def build_edge_index(
         self,
@@ -69,7 +69,7 @@ class GraphBuilder:
 
         size = ctypes.c_int(nb_hits)
 
-        graph_builder_lib.build(
+        pymmg_wrap_lib.gb_build(
             self._handle,
             eventID,
             hitID_ptr,
@@ -84,12 +84,12 @@ class GraphBuilder:
 
         src_malloc = torch.empty(nb_edges, dtype=torch.int)
         src_int_ptr = ctypes.cast(src_malloc.data_ptr(), IntPtr)
-        graph_builder_lib.ACORN_edge_source_cpu(self._handle, src_int_ptr)
+        pymmg_wrap_lib.gb_ACORN_edge_source_cpu(self._handle, src_int_ptr)
         src = self._as_int_vector(src_int_ptr, nb_edges)
 
         dst_malloc = torch.empty(nb_edges, dtype=torch.int)
         dst_int_ptr = ctypes.cast(dst_malloc.data_ptr(), IntPtr)
-        graph_builder_lib.ACORN_edge_target_cpu(self._handle, dst_int_ptr)
+        pymmg_wrap_lib.gb_ACORN_edge_target_cpu(self._handle, dst_int_ptr)
         dst = self._as_int_vector(dst_int_ptr, nb_edges)
 
         edge_index = torch.cat(
