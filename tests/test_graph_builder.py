@@ -41,3 +41,7 @@ class TestGraphBuilder(unittest.TestCase):
         self.assertEqual(
             edge_index.shape, (2, 1244584)
         )  # Example value, adjust as needed
+
+    def test_build_multiple_times(self):
+        self.test_build_edge_index()
+        self.test_build_edge_index()

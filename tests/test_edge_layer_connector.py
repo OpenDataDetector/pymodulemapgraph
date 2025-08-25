@@ -22,3 +22,7 @@ class TestEdgeLayerConnector(unittest.TestCase):
         _tracks = connector.build_tracks_one_evt(event)
         # TODO test on tracks
         del connector
+
+    def test_build_tracks_multiple_times(self):
+        self.test_build_tracks_one_evt()
+        self.test_build_tracks_one_evt()
