@@ -20,13 +20,6 @@ class TestGraphBuilder(unittest.TestCase):
 
         return super().setUp()
 
-    def test_graph_builder(self):
-        # Test initialization with a dummy module map path
-        _ = GraphBuilder(self.module_map_path)
-        self.assertTrue(
-            True
-        )  # Placeholder assertion, as we cannot verify the internal state
-
     def test_build_edge_index(self):
         # Test building edge index with dummy data
         builder = GraphBuilder(self.module_map_path)
