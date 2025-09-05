@@ -1,46 +1,23 @@
 from __future__ import annotations
 
-import ctypes
 
 import numpy as np
 import torch
 
-from ._common import IntPtr, Uint64Ptr, DoublePtr, LOGGER
-from ._libs import pymmg_wrap_lib
+from .libs import pybindmmg
 
 
 class GraphBuilder:
-    _handle: ctypes.c_void_p
+    _wrapped: pybindmmg.GraphBuilderWrapper
 
     def __init__(self, module_map_path: str):
-        options = (ctypes.c_char_p * 11)(
-            b"GraphBuilder.exe",
-            b"--gpu-nb-blocks=512",
-            b"--gpu-nb-events=1",
-            b"--gpu-core=1",
-            bytes("--input-module-map=" + module_map_path, "utf-8"),
-            b"--output-dir=OUTPUT_DIR_GEN",
-            b"--give-true-graph=False",
-            b"--save-graph-on-disk-graphml=False",
-            b"--save-graph-on-disk-npz=False",
-            b"--save-graph-on-disk-pyg=False",
-            b"--save-graph-on-disk-csv=False",
-        )
-
-        self._handle = pymmg_wrap_lib.gb_GraphBuilder(
-            ctypes.c_int(len(options)), options
-        )
-
-    def __del__(self):
-        result = pymmg_wrap_lib.gb_Destructor(self._handle)
-        if int(result) != 0:
-            LOGGER.error("Failed to destroy GraphBuilder instance")
+        self._wrapped = pybindmmg.GraphBuilderWrapper(module_map_path)
 
     def nb_nodes(self) -> int:
-        return int(pymmg_wrap_lib.gb_nb_nodes(self._handle))
+        return self._wrapped.nb_nodes()
 
     def nb_edges(self) -> int:
-        return int(pymmg_wrap_lib.gb_nb_edges(self._handle))
+        return self._wrapped.nb_edges()
 
     def build_edge_index(
         self,
@@ -52,57 +29,37 @@ class GraphBuilder:
         nb_hits: int,
         event_id: str | None = None,
     ) -> torch.Tensor:
-        eventID = ctypes.c_char_p(bytes("" if event_id is None else event_id, "utf-8"))
-        hitID = hit_id.numpy().astype(np.uint64)
-        moduleID = hit_module_id.numpy().astype(np.uint64)
+        hitID_ptr = hit_id.numpy().astype(np.uint64).data
+        moduleID_ptr = hit_module_id.numpy().astype(np.uint64).data
 
-        x = hit_x.numpy().astype(np.float64)
-        y = hit_y.numpy().astype(np.float64)
-        z = hit_z.numpy().astype(np.float64)
+        x_ptr = hit_x.numpy().astype(np.float64).data
+        y_ptr = hit_y.numpy().astype(np.float64).data
+        z_ptr = hit_z.numpy().astype(np.float64).data
 
-        hitID_ptr = ctypes.cast(hitID.ctypes.data, Uint64Ptr)
-        moduleID_ptr = ctypes.cast(moduleID.ctypes.data, Uint64Ptr)
-
-        x_ptr = ctypes.cast(x.ctypes.data, DoublePtr)
-        y_ptr = ctypes.cast(y.ctypes.data, DoublePtr)
-        z_ptr = ctypes.cast(z.ctypes.data, DoublePtr)
-
-        size = ctypes.c_int(nb_hits)
-
-        pymmg_wrap_lib.gb_build(
-            self._handle,
-            eventID,
+        self._wrapped.build(
+            "" if event_id is None else event_id,
             hitID_ptr,
             moduleID_ptr,
             x_ptr,
             y_ptr,
             z_ptr,
-            size,
+            nb_hits,
         )
 
         nb_edges = self.nb_edges()
 
         src_malloc = torch.empty(nb_edges, dtype=torch.int)
-        src_int_ptr = ctypes.cast(src_malloc.data_ptr(), IntPtr)
-        pymmg_wrap_lib.gb_ACORN_edge_source_cpu(self._handle, src_int_ptr)
-        src = self._as_int_vector(src_int_ptr, nb_edges)
+        self._wrapped.ACORN_edge_source_cpu(src_malloc.data_ptr())
 
         dst_malloc = torch.empty(nb_edges, dtype=torch.int)
-        dst_int_ptr = ctypes.cast(dst_malloc.data_ptr(), IntPtr)
-        pymmg_wrap_lib.gb_ACORN_edge_target_cpu(self._handle, dst_int_ptr)
-        dst = self._as_int_vector(dst_int_ptr, nb_edges)
+        self._wrapped.ACORN_edge_target_cpu(dst_malloc.data_ptr())
 
         edge_index = torch.cat(
             (
-                src.reshape(1, -1),
-                dst.reshape(1, -1),
+                src_malloc.reshape(1, -1),
+                dst_malloc.reshape(1, -1),
             ),
             dim=0,
         ).to(torch.int64)
 
         return edge_index
-
-    @staticmethod
-    def _as_int_vector(pointer: IntPtr, size: int) -> torch.Tensor:
-        arr = (pointer._type_ * size).from_address(ctypes.addressof(pointer.contents))
-        return torch.frombuffer(arr, dtype=torch.int).view(size)

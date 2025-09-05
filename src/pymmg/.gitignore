@@ -1,2 +1,2 @@
 _version.py
-libs/
+libs/*.so*

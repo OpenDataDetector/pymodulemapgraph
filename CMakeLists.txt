@@ -129,4 +129,4 @@ message(STATUS "Libraries will be installed to: ${LIBS_OUTPUT_DIRECTORY}")
 install(TARGETS ${PYMMG_DEPENDENCIES} DESTINATION ${LIBS_OUTPUT_DIRECTORY})
 
 # ---- Compile local targets ----
-add_subdirectory(src/pywrap)
+add_subdirectory(src/pybindings)

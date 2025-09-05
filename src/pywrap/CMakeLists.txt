@@ -16,3 +16,13 @@ set_target_properties(PyMmgWrapper PROPERTIES VERSION ${PyMMG_VERSION} SOVERSION
 set_property(TARGET PyMmgWrapper APPEND PROPERTY INSTALL_RPATH
                                                           "${PYMMG_INSTALL_RPATH}")
 install(TARGETS PyMmgWrapper DESTINATION ${LIBS_OUTPUT_DIRECTORY})
+
+
+add_executable(PyMmgWrapperTest test.cu)
+target_link_libraries(PyMmgWrapperTest PRIVATE GPU)
+
+target_compile_features (PyMmgWrapperTest PRIVATE cxx_std_20)
+set_target_properties(PyMmgWrapperTest PROPERTIES BUILD_WITH_INSTALL_RPATH ON INSTALL_RPATH_USE_LINK_PATH ON)
+set_property(TARGET PyMmgWrapperTest APPEND PROPERTY INSTALL_RPATH
+                                                          "${PYMMG_INSTALL_RPATH}")
+install(TARGETS PyMmgWrapperTest DESTINATION ${LIBS_OUTPUT_DIRECTORY})
