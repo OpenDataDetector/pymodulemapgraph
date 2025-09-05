@@ -7,7 +7,7 @@ import numpy as np
 import torch
 
 from ._common import IntPtr, DoublePtr, Event
-from ._libs import pymmg_wrap_lib
+from .libs import pybindmmg
 
 
 def _trim_trailing_zeros(seq: torch.Tensor):
@@ -46,7 +46,7 @@ class EdgeLayerConnector:
             b"--output-dir=OUTPUT_DIR_GEN",
         )
 
-        self._handle = pymmg_wrap_lib.elc_EdgeLayerConnector(
+        self._handle = pybindmmg.elc_EdgeLayerConnector(
             ctypes.c_int(len(options)), options
         )
 
