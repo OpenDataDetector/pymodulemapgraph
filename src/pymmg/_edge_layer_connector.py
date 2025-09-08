@@ -33,38 +33,36 @@ class EdgeLayerConnector:
 
     def build_tracks_one_evt(self, event: Event, write_to: str | None = None):
         hit_id = event.hit_id
-        edge_index = event.edge_index
-        edge_scores = event.edge_scores
+        edge_scores = event.edge_scores.numpy()
 
-        src, dst = edge_index
-        vertices_ptr = hit_id.numpy().astype(np.int32).data
-        edges_source_ptr = src.numpy().astype(np.int32).data
-        edges_target_ptr = dst.numpy().astype(np.int32).data
-        edges_weight_ptr = edge_scores.numpy().astype(np.float64).data
+        src, dst = event.edge_index.numpy()
+        vertices = event.hit_id.numpy().astype(np.int32)
         nb_vertices = len(hit_id)
         nb_edges = len(src)
 
         self._wrapped.build_graph(
-            vertices_ptr,
+            vertices,
             nb_vertices,
-            edges_source_ptr,
-            edges_target_ptr,
-            edges_weight_ptr,
+            src,
+            dst,
+            edge_scores,
             nb_edges,
         )
 
         self._wrapped.build_tracks()
+        nb_tracks = self._wrapped.nb_tracks()
+        print("nb tracks (before filter) = ", nb_tracks)
         self._wrapped.filter()
-        nb_tracks = int(self._wrapped.nb_tracks())
-        print("nb tracks = ", nb_tracks)
+        nb_tracks = self._wrapped.nb_tracks()
+        print("nb tracks (after filter) = ", nb_tracks)
 
         nb_hits = torch.empty(nb_tracks, dtype=torch.int)
-        self._wrapped.nb_hits_per_track(nb_hits.data_ptr())
+        self._wrapped.nb_hits_per_track(nb_hits.numpy())
         print("first nb hits = ", nb_hits)
 
-        max_hits_per_track = int(self._wrapped.max_hits_per_track())
+        max_hits_per_track = self._wrapped.max_hits_per_track()
         tracks = torch.empty(nb_tracks * max_hits_per_track, dtype=torch.int)
-        self._wrapped.tracks(tracks.data_ptr())
+        self._wrapped.tracks(tracks.numpy())
         print("hits = ", tracks)
 
         tracks = torch.split(tracks, max_hits_per_track)

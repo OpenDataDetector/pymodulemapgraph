@@ -23,11 +23,6 @@ execute_process(
 # MODIFY HERE ONLY
 # ================
 
-# PYMMG_DEPENDENCIES
-# ------------------
-# Define here the list of MMG libraries that must be embedded into PyMMG
-set(PYMMG_DEPENDENCIES GPU)
-
 # MMG_TAG_PREFIX
 # --------------
 #
@@ -103,21 +98,11 @@ ModuleMapGraph-${PYMMG_MMG_TAG_PREFIX}${PYMMG_VERSION}.tar.gz"
   URL_HASH SHA256=${MMG_TARGZ_SHA256SUM}
   OVERRIDE_FIND_PACKAGE
   EXCLUDE_FROM_ALL ON
-  PATCHES "patches/MMG/01_profiler.patch"
   OPTIONS "USE_CUDA ON" "CMAKE_CUDA_ARCHITECTURE all"
           "CMAKE_CXX_FLAGS -w -std=c++17 -O3"
           "CMAKE_CUDA_FLAGS -w -std=c++17 -lstdc++fs -O3"
           "CMAKE_POSITION_INDEPENDENT_CODE OFF")
 
-foreach(lib ${PYMMG_PUBLIC_LINKS})
-  foreach(PYMMG_TARGET ${PYMMG_DEPENDENCIES})
-    target_link_libraries(${PYMMG_TARGET} ${lib})
-  endforeach()
-endforeach()
-set_property(TARGET ${PYMMG_DEPENDENCIES} APPEND PROPERTY INSTALL_RPATH
-                                                          "${PYMMG_INSTALL_RPATH}")
-add_custom_target(pymmg_libs ALL DEPENDS ${PYMMG_DEPENDENCIES}
-                  COMMENT "Compile PyMMG dependencies in ALL.")
 
 if(SKBUILD_STATE STREQUAL "editable")
   set(LIBS_OUTPUT_DIRECTORY "${PyMMG_SOURCE_DIR}/src/pymmg/libs")
@@ -125,8 +110,6 @@ else()
   set(LIBS_OUTPUT_DIRECTORY "pymmg/libs")
 endif()
 message(STATUS "Libraries will be installed to: ${LIBS_OUTPUT_DIRECTORY}")
-
-install(TARGETS ${PYMMG_DEPENDENCIES} DESTINATION ${LIBS_OUTPUT_DIRECTORY})
 
 # ---- Compile local targets ----
 add_subdirectory(src/pybindings)

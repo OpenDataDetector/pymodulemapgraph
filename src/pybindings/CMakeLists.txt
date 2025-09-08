@@ -20,7 +20,16 @@ add_library(
     pybindmmg.cu
 )
 
-target_link_libraries(pybindmmg GPU Python3::Python pybind11::headers pybind11::module)
+target_link_libraries(pybindmmg PUBLIC Python3::Python pybind11::headers pybind11::module)
+target_include_directories(
+    pybindmmg
+    PRIVATE
+    $<TARGET_PROPERTY:GPU,INCLUDE_DIRECTORIES>)
+target_link_libraries(
+    pybindmmg
+    PUBLIC
+    $<TARGET_PROPERTY:GPU,INTERFACE_LINK_LIBRARIES> $<TARGET_PROPERTY:GPU,LINK_LIBRARIES>)
+# target_link_libraries(pybindmmg PRIVATE GPU)
 target_compile_features (pybindmmg INTERFACE cxx_std_20)
 set_target_properties(pybindmmg PROPERTIES VERSION ${PyMMG_VERSION} SOVERSION ${PyMMG_VERSION_MAJOR} BUILD_WITH_INSTALL_RPATH ON INSTALL_RPATH_USE_LINK_PATH ON OUTPUT_NAME "pybindmmg" PREFIX "")
 set_property(TARGET pybindmmg APPEND PROPERTY INSTALL_RPATH "${PYMMG_INSTALL_RPATH}")

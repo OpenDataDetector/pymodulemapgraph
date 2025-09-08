@@ -22,6 +22,7 @@
 #include <typeinfo>
 
 #include "pybind11/iostream.h"
+#include "pybind11/numpy.h"
 #include "pybind11/stl_bind.h"
 
 class OptionsParser {
@@ -89,80 +90,95 @@ class GraphBuilder {
 
   [[nodiscard]] auto nb_edges() -> int { return _cuda_edges.nb_edges(); }
 
-  void build(char* event_ID, uint64_t* hitID, uint64_t* moduleID, data_type1* x,
-             data_type1* y, data_type1* z, int size) {
+  void build(char* event_ID, pybind11::array_t<uint64_t> hitID,
+    pybind11::array_t<uint64_t> moduleID,
+    pybind11::array_t<data_type1> x,
+    pybind11::array_t<data_type1> y,
+    pybind11::array_t<data_type1> z,
+    int size) {
     std::string eventID{event_ID};
     _cuda_nodes.kill();
     _cuda_edges.kill();
     _nb_events++;
-    _graph.build(_cuda_nodes, _cuda_edges, eventID, hitID, moduleID, x, y, z,
-                 size);
+
+    uint64_t* hitID_ptr = static_cast<uint64_t*>(hitID.request().ptr);
+
+    std::cout << "From C++, hitID_ptr=" << hitID_ptr << std::endl;
+    std::cout << "From C++, hitID_ptr[2]=" << hitID_ptr[2] << std::endl;
+
+    _graph.build(_cuda_nodes, _cuda_edges, eventID,
+      static_cast<uint64_t*>(hitID.request().ptr),
+      static_cast<uint64_t*>(moduleID.request().ptr),
+      static_cast<data_type1*>(x.request().ptr),
+      static_cast<data_type1*>(y.request().ptr),
+      static_cast<data_type1*>(z.request().ptr),
+      size);
     _cuda_nodes.DeviceToHost(_nodes);
     _cuda_edges.DeviceToHost(_edges);
   }
 
-  void ACORN_edge_source_cpu(int* source) {
+  void ACORN_edge_source_cpu(pybind11::array_t<int> source) {
     assert(_nb_events);
     int nb_edges = _cuda_edges.nb_edges();
-    cudaMemcpy(source, _cuda_edges.ACORN_source(), nb_edges * sizeof(int),
+    cudaMemcpy(source.request().ptr, _cuda_edges.ACORN_source(), nb_edges * sizeof(int),
                cudaMemcpyDeviceToHost);
     cudaDeviceSynchronize();
   }
 
-  void ACORN_edge_target_cpu(int* target) {
+  void ACORN_edge_target_cpu(pybind11::array_t<int> target) {
     assert(_nb_events);
     int nb_edges = _cuda_edges.nb_edges();
-    cudaMemcpy(target, _cuda_edges.ACORN_target(), nb_edges * sizeof(int),
+    cudaMemcpy(target.request().ptr, _cuda_edges.ACORN_target(), nb_edges * sizeof(int),
                cudaMemcpyDeviceToHost);
     cudaDeviceSynchronize();
   }
 
   void edge_target_cpu(int* target) { target = _edges.edge_target().data(); }
 
-  void dR_cpu(data_type1* dR) {
+  void dR_cpu(pybind11::array_t<data_type1> dR) {
     assert(_nb_events);
     int nb_edges = _cuda_edges.nb_edges();
-    cudaMemcpy(dR, _cuda_edges.dR(), nb_edges * sizeof(data_type1),
+    cudaMemcpy(dR.request().ptr, _cuda_edges.dR(), nb_edges * sizeof(data_type1),
                cudaMemcpyDeviceToHost);
     cudaDeviceSynchronize();
   }
 
-  void dz_cpu(data_type1* dz) {
+  void dz_cpu(pybind11::array_t<data_type1> dz) {
     assert(_nb_events);
     int nb_edges = _cuda_edges.nb_edges();
-    cudaMemcpy(dz, _cuda_edges.dz(), nb_edges * sizeof(data_type1),
+    cudaMemcpy(dz.request().ptr, _cuda_edges.dz(), nb_edges * sizeof(data_type1),
                cudaMemcpyDeviceToHost);
     cudaDeviceSynchronize();
   }
 
-  void deta_cpu(data_type1* deta) {
+  void deta_cpu(pybind11::array_t<data_type1> deta) {
     assert(_nb_events);
     int nb_edges = _cuda_edges.nb_edges();
-    cudaMemcpy(deta, _cuda_edges.deta(), nb_edges * sizeof(data_type1),
+    cudaMemcpy(deta.request().ptr, _cuda_edges.deta(), nb_edges * sizeof(data_type1),
                cudaMemcpyDeviceToHost);
     cudaDeviceSynchronize();
   }
 
-  void dphi_cpu(data_type1* dphi) {
+  void dphi_cpu(pybind11::array_t<data_type1> dphi) {
     assert(_nb_events);
     int nb_edges = _cuda_edges.nb_edges();
-    cudaMemcpy(dphi, _cuda_edges.dphi(), nb_edges * sizeof(data_type1),
+    cudaMemcpy(dphi.request().ptr, _cuda_edges.dphi(), nb_edges * sizeof(data_type1),
                cudaMemcpyDeviceToHost);
     cudaDeviceSynchronize();
   }
 
-  void phi_slope_cpu(data_type1* phi_slope) {
+  void phi_slope_cpu(pybind11::array_t<data_type1> phi_slope) {
     assert(_nb_events);
     int nb_edges = _cuda_edges.nb_edges();
-    cudaMemcpy(phi_slope, _cuda_edges.phi_slope(),
+    cudaMemcpy(phi_slope.request().ptr, _cuda_edges.phi_slope(),
                nb_edges * sizeof(data_type1), cudaMemcpyDeviceToHost);
     cudaDeviceSynchronize();
   }
 
-  void r_phi_slope_cpu(data_type1* r_phi_slope) {
+  void r_phi_slope_cpu(pybind11::array_t<data_type1> r_phi_slope) {
     assert(_nb_events);
     int nb_edges = _cuda_edges.nb_edges();
-    cudaMemcpy(r_phi_slope, _cuda_edges.r_phi_slope(),
+    cudaMemcpy(r_phi_slope.request().ptr, _cuda_edges.r_phi_slope(),
                nb_edges * sizeof(data_type1), cudaMemcpyDeviceToHost);
     cudaDeviceSynchronize();
   }
@@ -233,19 +249,28 @@ class EdgeLayerConnector {
                                                   edges_filename);
   }
 
-  void build_graph(int* vertices, int nb_vertices, int* edges_source,
-                   int* edges_target, data_type1* edges_weight, int nb_edges)
-
+  void build_graph(pybind11::array_t<int> vertices, int nb_vertices,
+                   pybind11::array_t<int> edges_source,
+                   pybind11::array_t<int> edges_target,
+                   pybind11::array_t<data_type1> edges_weight,
+                   int nb_edges)
   {
-    _G = std::make_unique<CUDA_graph<data_type1>>(vertices, nb_vertices,
-                                                  edges_source, edges_target,
-                                                  edges_weight, nb_edges);
+    _G = std::make_unique<CUDA_graph<data_type1>>(
+      static_cast<int*>(vertices.request().ptr),
+      nb_vertices,
+      static_cast<int*>(edges_source.request().ptr),
+      static_cast<int*>(edges_target.request().ptr),
+      static_cast<data_type1*>(edges_weight.request().ptr),
+      nb_edges);
   }
 
   void build_tracks() {
     assert(this->_is_new_event());
 
     clock_t start = clock();
+
+    std::cout << "build tracks with weights_cut=" << _weights_cut <<
+    ", min_hits=" << _min_hits << ", nb_blocks=" << _blocks << std::endl;
 
     _WT = std::make_unique<CUDA_edge_layer_connector<data_type1>>(
         _G.get(), _weights_cut, _min_hits, _blocks);
@@ -296,15 +321,15 @@ class EdgeLayerConnector {
                nb_tracks * sizeof(int), cudaMemcpyDeviceToHost);
   }
 
-  void nb_hits_per_track(int* n_hits) {
+  void nb_hits_per_track(pybind11::array_t<int> n_hits) {
     int nb_tracks = _WT->cuda_tracks()->nb_tracks();
-    cudaMemcpy(n_hits, _WT->cuda_tracks()->nb_hits(), nb_tracks * sizeof(int),
+    cudaMemcpy(n_hits.request().ptr, _WT->cuda_tracks()->nb_hits(), nb_tracks * sizeof(int),
                cudaMemcpyDeviceToHost);
   }
 
-  void tracks(int* hits) {
+  void tracks(pybind11::array_t<int> hits) {
     int tracks_size = _WT->cuda_tracks()->size();
-    cudaMemcpy(hits, _WT->cuda_tracks()->hits(), tracks_size * sizeof(int),
+    cudaMemcpy(hits.request().ptr, _WT->cuda_tracks()->hits(), tracks_size * sizeof(int),
                cudaMemcpyDeviceToHost);
   }
 
