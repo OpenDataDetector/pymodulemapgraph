@@ -46,7 +46,7 @@ set(MMG_VERSION "1.0.20" CACHE STRING "Version of MMG to use")
 # * sha256sum ModuleMapGraph-1.0.20.tar.gz
 # * rm ModuleMapGraph-1.0.20.tar.gz
 set(MMG_TARGZ_SHA256SUM
-    "009bfc6b92d3f275d2bd95fd8d70d54a8b18e091f06595507f62efdcc4d9790f"
+    "18bd726d89274c4d8147d96fdb2c0748b2b83ffa09624d056b4ad8859f0b387e"
     CACHE STRING "SHA256 checksum of the MMG tar.gz file")
 
 # PYMMG_INSTALL_RPATH
