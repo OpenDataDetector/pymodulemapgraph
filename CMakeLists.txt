@@ -30,18 +30,24 @@ execute_process(
 # * Set to "v" if MMG version has tag "vX.Y.Z"
 set(MMG_TAG_PREFIX "")
 
+# MMG_VERSION
+# -----------
+# Define the MMG version to use
+set(MMG_VERSION "1.0.20" CACHE STRING "Version of MMG to use")
+
 # MMG_TARGZ_SHA256SUM
 # -------------------
 # Checksum of the .tar.gz file associated to the current MMG version
 #
-# To obtain it (replace 1.0.18 by actual MMG version):
+# To obtain it (replace 1.0.20 by actual MMG version):
 #
 # * wget
-#   "https://gitlab.cern.ch/gnn4itkteam/ModuleMapGraph/-/archive/1.0.14/ModuleMapGraph-1.0.18.tar.gz"
-# * sha256sum ModuleMapGraph-1.0.18.tar.gz
-# * rm ModuleMapGraph-1.0.18.tar.gz
+#   "https://gitlab.cern.ch/gnn4itkteam/ModuleMapGraph/-/archive/1.0.20/ModuleMapGraph-1.0.20.tar.gz"
+# * sha256sum ModuleMapGraph-1.0.20.tar.gz
+# * rm ModuleMapGraph-1.0.20.tar.gz
 set(MMG_TARGZ_SHA256SUM
-    "009bfc6b92d3f275d2bd95fd8d70d54a8b18e091f06595507f62efdcc4d9790f")
+    "009bfc6b92d3f275d2bd95fd8d70d54a8b18e091f06595507f62efdcc4d9790f"
+    CACHE STRING "SHA256 checksum of the MMG tar.gz file")
 
 # PYMMG_INSTALL_RPATH
 # -------------------
@@ -93,8 +99,8 @@ include(${CPM_DOWNLOAD_LOCATION})
 CPMAddPackage(
   NAME ModuleMapGraph
   URL "https://gitlab.cern.ch/gnn4itkteam/ModuleMapGraph/-/archive/\
-${PYMMG_MMG_TAG_PREFIX}${PYMMG_VERSION}/\
-ModuleMapGraph-${PYMMG_MMG_TAG_PREFIX}${PYMMG_VERSION}.tar.gz"
+${PYMMG_MMG_TAG_PREFIX}${MMG_VERSION}/\
+ModuleMapGraph-${PYMMG_MMG_TAG_PREFIX}${MMG_VERSION}.tar.gz"
   URL_HASH SHA256=${MMG_TARGZ_SHA256SUM}
   OVERRIDE_FIND_PACKAGE
   EXCLUDE_FROM_ALL ON

@@ -66,8 +66,10 @@ def load_event(event_path: str, map_location = None) -> Event:
     event.hit_x = event.hit_x.to(torch.float64)
     event.hit_y = event.hit_y.to(torch.float64)
     event.hit_z = event.hit_z.to(torch.float64)
-    event.edge_index = event.edge_index.to(torch.int32)
-    event.edge_scores = event.edge_scores.to(torch.float64)
+    if hasattr(event, 'edge_index') and event.edge_index is not None:
+        event.edge_index = event.edge_index.to(torch.int32)
+    if hasattr(event, 'edge_scores') and event.edge_scores is not None:
+        event.edge_scores = event.edge_scores.to(torch.float64)
     return event
 
 

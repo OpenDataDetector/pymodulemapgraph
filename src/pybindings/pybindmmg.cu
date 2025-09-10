@@ -101,11 +101,6 @@ class GraphBuilder {
     _cuda_edges.kill();
     _nb_events++;
 
-    uint64_t* hitID_ptr = static_cast<uint64_t*>(hitID.request().ptr);
-
-    std::cout << "From C++, hitID_ptr=" << hitID_ptr << std::endl;
-    std::cout << "From C++, hitID_ptr[2]=" << hitID_ptr[2] << std::endl;
-
     _graph.build(_cuda_nodes, _cuda_edges, eventID,
       static_cast<uint64_t*>(hitID.request().ptr),
       static_cast<uint64_t*>(moduleID.request().ptr),
