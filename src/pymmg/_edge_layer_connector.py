@@ -7,6 +7,7 @@ import torch
 
 from ._common import Event
 from .libs import pybindmmg
+from ._cuda_device import CudaDevice, CudaException
 
 
 def _trim_trailing_zeros(seq: torch.Tensor):
@@ -28,8 +29,13 @@ def _write_tensors_to_file(tensors: typing.Sequence[torch.Tensor], filename: str
 class EdgeLayerConnector:
     _wrapped: pybindmmg.EdgeLayerConnectorWrapper
 
-    def __init__(self):  # TODO : handle arguments
-        self._wrapped = pybindmmg.EdgeLayerConnectorWrapper()
+    def __init__(self, device: int = 0, nb_blocks: int = 512, weights_cut: float = 0.01, min_hits: int = 4) -> None:
+        self._wrapped = pybindmmg.EdgeLayerConnectorWrapper(device, nb_blocks, weights_cut, min_hits)
+
+    def __del__(self):
+        del self._wrapped
+        if CudaDevice.show_last_error(throw=False, print=False) != 0:
+            print("CUDA error after deleting EdgeLayerConnector -- you may (probably) ignore this.")
 
     def build_tracks_one_evt(self, event: Event, write_to: str | None = None):
         hit_id = event.hit_id

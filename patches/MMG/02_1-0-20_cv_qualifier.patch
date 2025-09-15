@@ -1,0 +1,121 @@
+diff --git a/GPU/include/graph_creator.cuh b/GPU/include/graph_creator.cuh
+index 65d50cc..3d26519 100644
+--- a/GPU/include/graph_creator.cuh
++++ b/GPU/include/graph_creator.cuh
+@@ -72,7 +72,7 @@ template <class T, class module_map_type=T> class CUDA_graph_creator
+     CUDA_module_map_doublet<T> _cuda_module_map_doublet;
+     CUDA_module_map_triplet<T> _cuda_module_map_triplet;
+ 
+-    void get_program_options (boost::program_options::variables_map&);
++    void get_program_options (const boost::program_options::variables_map&);
+     void read_event (const std::string&, const std::string&);
+     void read_events (std::ifstream&, std::ifstream&, const std::string&);
+     void initialize (int);
+@@ -83,14 +83,14 @@ template <class T, class module_map_type=T> class CUDA_graph_creator
+ 
+   public:
+     CUDA_graph_creator () {_nb_events = 0;}
+-    CUDA_graph_creator (boost::program_options::variables_map&);
+-    CUDA_graph_creator (boost::program_options::variables_map&, int, module_map_triplet<module_map_type>&,
++    CUDA_graph_creator (const boost::program_options::variables_map&);
++    CUDA_graph_creator (const boost::program_options::variables_map&, int, module_map_triplet<module_map_type>&,
+                         std::string, const std::string&);
+-    CUDA_graph_creator (boost::program_options::variables_map&, bool);
++    CUDA_graph_creator (const boost::program_options::variables_map&, bool);
+     CUDA_graph_creator (int, int, const std::string&);
+     ~CUDA_graph_creator ();
+ 
+-    void init (boost::program_options::variables_map&, int, module_map_triplet<module_map_type>&,
++    void init (const boost::program_options::variables_map&, int, module_map_triplet<module_map_type>&,
+                std::string, const std::string&);
+ 
+     inline int nb_events () {return _nb_events;}
+diff --git a/GPU/src/edge_layer_connector.cu b/GPU/src/edge_layer_connector.cu
+index b8eb72b..9ed8e60 100644
+--- a/GPU/src/edge_layer_connector.cu
++++ b/GPU/src/edge_layer_connector.cu
+@@ -228,7 +228,6 @@ CUDA_edge_layer_connector<T>::CUDA_edge_layer_connector (boost::program_options:
+   int device = po_vm["gpu-core"].as<int>();
+ 
+   size_t f, t;
+-  cudaDeviceReset();
+   cudaSetDevice(device);
+   cudaMemGetInfo(&f, &t);
+   std::cout << "CUDA infos: free memory " << f/pow(1024,3) << " Go / " << t/pow(1024,3) << "Go" << std::endl;
+diff --git a/GPU/src/graph_creator.cu b/GPU/src/graph_creator.cu
+index d8b746c..a14bf0a 100644
+--- a/GPU/src/graph_creator.cu
++++ b/GPU/src/graph_creator.cu
+@@ -41,7 +41,7 @@ __global__ void check_vertex (int *input_vertices, int *output_vertices, int ive
+ 
+ //---------------------------------------------------------------------------------------------------------------------
+ template <class T, class module_map_type>
+-void CUDA_graph_creator<T,module_map_type>::get_program_options (boost::program_options::variables_map& po_vm){
++void CUDA_graph_creator<T,module_map_type>::get_program_options (const boost::program_options::variables_map& po_vm){
+ //---------------------------------------------------------------------------------------------------------------------
+   _blocks = po_vm["gpu-nb-blocks"].as<int>();
+   _events_dir = po_vm["input-dir"].as<std::string>() + "/";
+@@ -128,7 +128,6 @@ void CUDA_graph_creator<T,module_map_type>::initialize (int device){
+     throw std::invalid_argument ("Missing Module Map");
+ 
+   _device = device;
+-  cudaDeviceReset();
+   cudaSetDevice(device);
+ 
+   size_t f, t;
+@@ -161,7 +160,6 @@ template <class T, class module_map_type>
+ void CUDA_graph_creator<T,module_map_type>::initialize (int device, module_map_triplet<module_map_type>& MMT){
+ //---------------------------------------------------------------------------------------------------------------------
+   _device = device;
+-  cudaDeviceReset();
+   cudaSetDevice(device);
+ 
+   _cuda_module_map_doublet.init (MMT);
+@@ -260,7 +258,7 @@ void CUDA_graph_creator<T,module_map_type>::build_triplets (CUDA_hits<T>& cuda_h
+ 
+ //---------------------------------------------------------------------------------------------------------------------
+ template <class T, class module_map_type>
+-CUDA_graph_creator<T,module_map_type>::CUDA_graph_creator (boost::program_options::variables_map &po_vm){
++CUDA_graph_creator<T,module_map_type>::CUDA_graph_creator (const boost::program_options::variables_map &po_vm){
+ //---------------------------------------------------------------------------------------------------------------------
+   get_program_options (po_vm);
+   initialize (po_vm["gpu-core"].as<int>());
+@@ -310,7 +308,7 @@ CUDA_graph_creator<T,module_map_type>::CUDA_graph_creator (boost::program_option
+ // constructor for multi-threads run
+ //---------------------------------------------------------------------------------------------------------------------
+ template <class T, class module_map_type>
+-CUDA_graph_creator<T,module_map_type>::CUDA_graph_creator (boost::program_options::variables_map &po_vm, int device,
++CUDA_graph_creator<T,module_map_type>::CUDA_graph_creator (const boost::program_options::variables_map &po_vm, int device,
+                                                            module_map_triplet<module_map_type>& MMT,
+                                                            std::string event_id, const std::string& hits_filename){
+ //---------------------------------------------------------------------------------------------------------------------
+@@ -323,7 +321,7 @@ CUDA_graph_creator<T,module_map_type>::CUDA_graph_creator (boost::program_option
+ // constructor for ACORN
+ //---------------------------------------------------------------------------------------------------------------------
+ template <class T, class module_map_type>
+-CUDA_graph_creator<T,module_map_type>::CUDA_graph_creator (boost::program_options::variables_map &po_vm, bool nofiles){
++CUDA_graph_creator<T,module_map_type>::CUDA_graph_creator (const boost::program_options::variables_map &po_vm, bool nofiles){
+ //---------------------------------------------------------------------------------------------------------------------
+   get_program_options (po_vm);
+   initialize (po_vm["gpu-core"].as<int>());
+@@ -359,7 +357,7 @@ CUDA_graph_creator<T,module_map_type>::~CUDA_graph_creator (){
+ // constructor for multi-threads run
+ //---------------------------------------------------------------------------------------------------------------------
+ template <class T, class module_map_type>
+-void CUDA_graph_creator<T,module_map_type>::init (boost::program_options::variables_map &po_vm, int device,
++void CUDA_graph_creator<T,module_map_type>::init (const boost::program_options::variables_map &po_vm, int device,
+                                                   module_map_triplet<module_map_type>& MMT,
+                                                   std::string event_id, const std::string& hits_filename){
+ //---------------------------------------------------------------------------------------------------------------------
+diff --git a/python/EdgeLayerConnector.pywrapper.cu b/python/EdgeLayerConnector.pywrapper.cu
+index 3566a9b..32b7113 100644
+--- a/python/EdgeLayerConnector.pywrapper.cu
++++ b/python/EdgeLayerConnector.pywrapper.cu
+@@ -69,7 +69,6 @@ void EdgeLayerConnector (int argc, char* argv[]){
+   _blocks = vm["gpu-nb-blocks"].as<int>();
+   _output_dir = vm["output-dir"].as<std::string>();
+ 
+-  cudaDeviceReset();
+   cudaSetDevice(device);
+ }
+ 

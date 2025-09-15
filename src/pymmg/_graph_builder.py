@@ -7,14 +7,19 @@ import torch
 
 from .libs import pybindmmg
 from ._common import Event
+from ._cuda_device import CudaDevice, CudaException
 
 
 class GraphBuilder:
     _wrapped: pybindmmg.GraphBuilderWrapper
-
-    def __init__(self, module_map_path: str):
-        self._wrapped = pybindmmg.GraphBuilderWrapper(module_map_path)
-
+    def __init__(self, module_map_path: str, device: int = 0, nb_events: int = 1, nb_blocks: int = 512) -> None:
+        self._wrapped = pybindmmg.GraphBuilderWrapper(module_map_path, device, nb_events, nb_blocks)
+    
+    def __del__(self):
+        del self._wrapped
+        if CudaDevice.show_last_error(throw=False, print=False) != 0:
+            print("CUDA error after deleting GraphBuilder -- you may (probably) ignore this.")
+        
     def nb_nodes(self) -> int:
         return self._wrapped.nb_nodes()
 
@@ -41,9 +46,6 @@ class GraphBuilder:
         nb_hits: int,
         event_id: str | None = None,
     ) -> torch.Tensor:
-
-        print(f"From python, {hex(hit_id.data_ptr())=}")
-        print(f"From python, {hit_id=}")
 
         self._wrapped.build(
             "" if event_id is None else event_id,
