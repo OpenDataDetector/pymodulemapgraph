@@ -8,7 +8,13 @@ TorchIntPtr: typing.TypeAlias = int
 
 
 class GraphBuilderWrapper:
-    def __init__(self, module_map_path: str, device: int = 0, nb_events: int = 1, nb_blocks: int = 512) -> None: ...
+    def __init__(
+        self,
+        module_map_path: str,
+        device: int = 0,
+        nb_events: int = 1,
+        nb_blocks: int = 512,
+    ) -> None: ...
 
     def nb_nodes(self) -> int: ...
 
@@ -31,7 +37,13 @@ class GraphBuilderWrapper:
 
 
 class EdgeLayerConnectorWrapper:
-    def __init__(self, device: int = 0, nb_blocks: int = 512, weights_cut: float = 0.01, min_hits: int = 4) -> None: ...
+    def __init__(
+        self,
+        device: int = 0,
+        nb_blocks: int = 512,
+        weights_cut: float = 0.01,
+        min_hits: int = 4,
+    ) -> None: ...
 
     def read_graph(self, files: list[str]) -> None: ...
 
@@ -62,6 +74,8 @@ class EdgeLayerConnectorWrapper:
 
 def cuda_device_synchronize() -> None: ...
 
+
 def cuda_get_last_error(print_error: bool = True) -> int: ...
+
 
 def cuda_set_device(device: int = 0) -> None: ...

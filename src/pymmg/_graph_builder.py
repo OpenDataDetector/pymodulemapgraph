@@ -1,25 +1,34 @@
 from __future__ import annotations
 
-import ctypes
 
-import numpy as np
 import torch
 
 from .libs import pybindmmg
 from ._common import Event
-from ._cuda_device import CudaDevice, CudaException
+from ._cuda_device import CudaDevice
 
 
 class GraphBuilder:
     _wrapped: pybindmmg.GraphBuilderWrapper
-    def __init__(self, module_map_path: str, device: int = 0, nb_events: int = 1, nb_blocks: int = 512) -> None:
-        self._wrapped = pybindmmg.GraphBuilderWrapper(module_map_path, device, nb_events, nb_blocks)
-    
+
+    def __init__(
+        self,
+        module_map_path: str,
+        device: int = 0,
+        nb_events: int = 1,
+        nb_blocks: int = 512,
+    ) -> None:
+        self._wrapped = pybindmmg.GraphBuilderWrapper(
+            module_map_path, device, nb_events, nb_blocks
+        )
+
     def __del__(self):
         del self._wrapped
-        if CudaDevice.show_last_error(throw=False, print=False) != 0:
-            print("CUDA error after deleting GraphBuilder -- you may (probably) ignore this.")
-        
+        if CudaDevice.show_last_error(throw=False, print_error=False) != 0:
+            print(
+                "CUDA error after deleting GraphBuilder -- you may (probably) ignore this."
+            )
+
     def nb_nodes(self) -> int:
         return self._wrapped.nb_nodes()
 
@@ -46,24 +55,23 @@ class GraphBuilder:
         nb_hits: int,
         event_id: str | None = None,
     ) -> torch.Tensor:
-
         self._wrapped.build(
             "" if event_id is None else event_id,
-            hit_id.numpy(),
-            hit_module_id.numpy(),
-            hit_x.numpy(),
-            hit_y.numpy(),
-            hit_z.numpy(),
+            hit_id.numpy(),  # type: ignore[arg-type]
+            hit_module_id.numpy(),  # type: ignore[arg-type]
+            hit_x.numpy(),  # type: ignore[arg-type]
+            hit_y.numpy(),  # type: ignore[arg-type]
+            hit_z.numpy(),  # type: ignore[arg-type]
             nb_hits,
         )
 
         nb_edges = self.nb_edges()
 
         src_malloc = torch.empty(nb_edges, dtype=torch.int)
-        self._wrapped.ACORN_edge_source_cpu(src_malloc.numpy())
+        self._wrapped.ACORN_edge_source_cpu(src_malloc.numpy())  # type: ignore[arg-type]
 
         dst_malloc = torch.empty(nb_edges, dtype=torch.int)
-        self._wrapped.ACORN_edge_target_cpu(dst_malloc.numpy())
+        self._wrapped.ACORN_edge_target_cpu(dst_malloc.numpy())  # type: ignore[arg-type]
 
         edge_index = torch.cat(
             (
