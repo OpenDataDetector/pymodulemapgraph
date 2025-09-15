@@ -6,7 +6,7 @@
 # ---- CMake related definitions ----
 cmake_minimum_required(VERSION 3.23...3.31)
 
-project(PyMMG VERSION ${SKBUILD_PROJECT_VERSION} LANGUAGES CUDA)
+project(PyMMG VERSION ${SKBUILD_PROJECT_VERSION} LANGUAGES CXX CUDA)
 
 # ---- Extract version from the project version ----
 find_package(Python REQUIRED COMPONENTS Interpreter)
@@ -23,11 +23,6 @@ execute_process(
 # MODIFY HERE ONLY
 # ================
 
-# PYMMG_DEPENDENCIES
-# ------------------
-# Define here the list of MMG libraries that must be embedded into PyMMG
-set(PYMMG_DEPENDENCIES CuPyGraphBuilder GPU)
-
 # MMG_TAG_PREFIX
 # --------------
 #
@@ -35,18 +30,24 @@ set(PYMMG_DEPENDENCIES CuPyGraphBuilder GPU)
 # * Set to "v" if MMG version has tag "vX.Y.Z"
 set(MMG_TAG_PREFIX "")
 
+# MMG_VERSION
+# -----------
+# Define the MMG version to use
+set(MMG_VERSION "1.0.20" CACHE STRING "Version of MMG to use")
+
 # MMG_TARGZ_SHA256SUM
 # -------------------
 # Checksum of the .tar.gz file associated to the current MMG version
 #
-# To obtain it (replace 0.1.14 by actual MMG version):
+# To obtain it (replace 1.0.20 by actual MMG version):
 #
 # * wget
-#   "https://gitlab.cern.ch/gnn4itkteam/ModuleMapGraph/-/archive/0.1.14/ModuleMapGraph-0.1.14.tar.gz"
-# * sha256sum ModuleMapGraph-0.1.14.tar.gz
-# * rm ModuleMapGraph-0.1.14.tar.gz
+#   "https://gitlab.cern.ch/gnn4itkteam/ModuleMapGraph/-/archive/1.0.20/ModuleMapGraph-1.0.20.tar.gz"
+# * sha256sum ModuleMapGraph-1.0.20.tar.gz
+# * rm ModuleMapGraph-1.0.20.tar.gz
 set(MMG_TARGZ_SHA256SUM
-    "8a0e06eb3786bc10353044c7d9416226e0d9ef7548473a2f7e5ce7444a40d1be")
+    "18bd726d89274c4d8147d96fdb2c0748b2b83ffa09624d056b4ad8859f0b387e"
+    CACHE STRING "SHA256 checksum of the MMG tar.gz file")
 
 # PYMMG_INSTALL_RPATH
 # -------------------
@@ -98,25 +99,24 @@ include(${CPM_DOWNLOAD_LOCATION})
 CPMAddPackage(
   NAME ModuleMapGraph
   URL "https://gitlab.cern.ch/gnn4itkteam/ModuleMapGraph/-/archive/\
-${PYMMG_MMG_TAG_PREFIX}${PYMMG_VERSION}/\
-ModuleMapGraph-${PYMMG_MMG_TAG_PREFIX}${PYMMG_VERSION}.tar.gz"
+${PYMMG_MMG_TAG_PREFIX}${MMG_VERSION}/\
+ModuleMapGraph-${PYMMG_MMG_TAG_PREFIX}${MMG_VERSION}.tar.gz"
   URL_HASH SHA256=${MMG_TARGZ_SHA256SUM}
   OVERRIDE_FIND_PACKAGE
   EXCLUDE_FROM_ALL ON
-  PATCHES "patches/MMG/01_profiler.patch"
+  PATCHES "patches/MMG/02_1-0-20_cv_qualifier.patch"
   OPTIONS "USE_CUDA ON" "CMAKE_CUDA_ARCHITECTURE all"
-          "CMAKE_CXX_FLAGS -w -std=c++17 -O3"
-          "CMAKE_CUDA_FLAGS -w -std=c++17 -lstdc++fs -O3"
+          "CMAKE_CXX_FLAGS -w -std=c++17"
+          "CMAKE_CUDA_FLAGS -w -std=c++17 -lstdc++fs"
           "CMAKE_POSITION_INDEPENDENT_CODE OFF")
 
-foreach(lib ${PYMMG_PUBLIC_LINKS})
-  foreach(PYMMG_TARGET ${PYMMG_DEPENDENCIES})
-    target_link_libraries(${PYMMG_TARGET} ${lib})
-  endforeach()
-endforeach()
-set_property(TARGET ${PYMMG_DEPENDENCIES} APPEND PROPERTY INSTALL_RPATH
-                                                          "${PYMMG_INSTALL_RPATH}")
-add_custom_target(pymmg_libs ALL DEPENDS ${PYMMG_DEPENDENCIES}
-                  COMMENT "Compile PyMMG dependencies in ALL.")
 
-install(TARGETS ${PYMMG_DEPENDENCIES} DESTINATION pymmg/libs)
+if(SKBUILD_STATE STREQUAL "editable")
+  set(LIBS_OUTPUT_DIRECTORY "${PyMMG_SOURCE_DIR}/src/pymmg/libs")
+else()
+  set(LIBS_OUTPUT_DIRECTORY "pymmg/libs")
+endif()
+message(STATUS "Libraries will be installed to: ${LIBS_OUTPUT_DIRECTORY}")
+
+# ---- Compile local targets ----
+add_subdirectory(src/pybindings)

@@ -55,17 +55,24 @@ build-cvmfs-lcg107-el9:
 test-cvmfs-lcg107-el9:
   tags:
     - k8s-gpu
+  before_script:
+    # Need to have acces to eos, so login with gnn4itk service account
+    - echo "${gnn4itk_robot_psswd}" | kinit ${gnn4itk_robot_username}@CERN.CH
   stage: test
   image: gitlab-registry.cern.ch/linuxsupport/alma9-base
   needs:
     - build-cvmfs-lcg107-el9 # Ensure build has completed and get its artifacts
   script:
-    - dnf -y install python3-pip libicu
-    - pip install uv
-    - uv venv .test
+    - |
+      dnf -y install --setopt=install_weak_deps=False --setopt=tsflags=nodocs \
+        which libtirpc mesa-libGL libicu pcre2-utf16 libXrender libSM kernel-devel \
+        patch python3-pip libicu
+    - source /cvmfs/sft.cern.ch/lcg/views/LCG_107_cuda/x86_64-el9-gcc11-opt/setup.sh
+    - python -m venv .test
     - source .test/bin/activate
-    - uv pip install wheelhouse/pymodulemapgraph*.whl
+    - pip install wheelhouse/pymodulemapgraph*.whl
     - python -c "import pymmg"
+    - python -m unittest discover
 
 deploy-wheel:
   tags:
