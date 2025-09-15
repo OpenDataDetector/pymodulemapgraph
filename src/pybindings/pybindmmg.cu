@@ -479,7 +479,7 @@ void cuda_set_device(int device = 0) {
 }
 
 PYBIND11_MODULE(pybindmmg, m) {
-  pybind11::class_<GraphBuilder>(m, "GraphBuilderWrapper")
+  pybind11::class_<GraphBuilderWrapper>(m, "GraphBuilderWrapper")
       .def(pybind11::init<std::string, int, int, int>(),
            pybind11::arg("module_map_path"), pybind11::arg("device") = 0,
            pybind11::arg("nb_events") = 1, pybind11::arg("nb_blocks") = 512)
