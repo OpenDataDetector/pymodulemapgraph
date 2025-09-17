@@ -26,6 +26,11 @@ git clone https://gitlab.cern.ch/gnn4itkteam/pymodulemapgraph.git
 cd pymodulemapgraph
 ```
 
+The available versions are here: 
+https://gitlab.cern.ch/gnn4itkteam/pymodulemapgraph/-/packages
+
+
+
 ```bash
 # 2) Source LCG 107 (CUDA-enabled) environment
 source /cvmfs/sft.cern.ch/lcg/views/LCG_107_cuda/x86_64-el9-gcc11-opt/setup.sh
@@ -44,9 +49,16 @@ python -m pip install --upgrade pip
 ```
 
 ```bash
-# 5) Install pymmg
+# 5) Install PyMMG
 pip install .
 ```
+or if you want to install PyMMG with a specific version of ModuleMapGraph (replace '1.0.20' by the desired ModuleMapGraph version)
+
+```bash
+# 5) Install PyMMG
+pip install --index-url https://gitlab.cern.ch/api/v4/projects/210408/packages/pypi/simple pymodulemapgraph==1.0.20
+```
+
 
 ```bash
 # 6) Test the installation
@@ -60,7 +72,7 @@ python -c "import pymmg, sys; print('pymmg imported OK'); print('Version:', geta
 * If you’re not at CC-IN2P3, replace the `module load` line with your site’s CUDA/NVHPC module providing `nvcc`.
 * If building wheels fails, confirm that:
 
-  * You’re still inside the LCG 107 view (`echo $CMAKE_PREFIX_PATH` should list the LCG paths).
+  * You’re still inside the LCG 107 CUDA view (`echo $CMAKE_PREFIX_PATH` should list the LCG paths).
   * `pip`, `setuptools`, and `wheel` are up to date: `pip install -U pip setuptools wheel`.
 
 
