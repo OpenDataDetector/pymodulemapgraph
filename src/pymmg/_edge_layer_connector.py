@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import collections.abc
 
 import numpy as np
 import torch

@@ -26,7 +26,7 @@ git clone https://gitlab.cern.ch/gnn4itkteam/pymodulemapgraph.git
 cd pymodulemapgraph
 ```
 
-The available versions are here: 
+The available versions are here:
 https://gitlab.cern.ch/gnn4itkteam/pymodulemapgraph/-/packages
 
 
@@ -74,5 +74,3 @@ python -c "import pymmg, sys; print('pymmg imported OK'); print('Version:', geta
 
   * You’re still inside the LCG 107 CUDA view (`echo $CMAKE_PREFIX_PATH` should list the LCG paths).
   * `pip`, `setuptools`, and `wheel` are up to date: `pip install -U pip setuptools wheel`.
-
-
