@@ -4,11 +4,9 @@ This project implements python wrappings to the
 [ModuleMapGraph](https://gitlab.cern.ch/gnn4itkteam/ModuleMapGraph) software
 to perform track reconstruction for HEP.
 
-Here’s a clean, copy-pasteable **Install** section you can drop into your README.
+## Installation
 
-# Installation
-
-## Prerequisites
+### Prerequisites
 
 * **CVMFS** is mounted and accessible (e.g. `/cvmfs/sft.cern.ch` is present).
 * A **recent CUDA compiler (`nvcc`)** is available on your system (e.g. via `module load`).
@@ -20,7 +18,7 @@ Here’s a clean, copy-pasteable **Install** section you can drop into your READ
 > nvcc --version
 > ```
 
-## Quick start
+### Quick start
 
 ```bash
 # 1) Clone the repository
@@ -55,16 +53,14 @@ pip install .
 python -c "import pymmg, sys; print('pymmg imported OK'); print('Version:', getattr(pymmg, '__version__', 'unknown'))"
 ```
 
-## Notes & Troubleshooting
+### Notes & Troubleshooting
 
 * If `module` is not found, ensure your site’s environment modules are initialized (e.g. `source /etc/profile` or your site-specific init script).
 * If `nvcc` isn’t found after step 3, check your site’s CUDA/NVHPC module names and pick an equivalent recent version.
 * If you’re not at CC-IN2P3, replace the `module load` line with your site’s CUDA/NVHPC module providing `nvcc`.
 * If building wheels fails, confirm that:
 
-  * You’re still inside the LCG 107 CUDA view (`echo $CMAKE_PREFIX_PATH` should list the LCG paths).
+  * You’re still inside the LCG 107 view (`echo $CMAKE_PREFIX_PATH` should list the LCG paths).
   * `pip`, `setuptools`, and `wheel` are up to date: `pip install -U pip setuptools wheel`.
-
-That’s it!
 
 
