@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import collections.abc
 
 import numpy as np
 import torch
@@ -16,16 +15,6 @@ def _trim_trailing_zeros(seq: torch.Tensor):
         return seq[:0]
     last_idx = int(non_zero[-1].item()) + 1
     return seq[:last_idx]
-
-
-def _write_tensors_to_file(
-    tensors: collections.abc.Sequence[torch.Tensor], filename: str
-):  # type: ignore[deprecated]
-    with open(filename, "w") as f:
-        for t in tensors:
-            values: list[float | int] = t.tolist()  # type: ignore[assignment,deprecated]
-            line = " ".join(str(v) for v in values)
-            assert f.write(line + "\n") == len(line) + 1, "Write error"
 
 
 class EdgeLayerConnector:
@@ -49,7 +38,7 @@ class EdgeLayerConnector:
                 "CUDA error after deleting EdgeLayerConnector -- you may (probably) ignore this."
             )
 
-    def build_tracks_one_evt(self, event: Event, write_to: str | None = None):
+    def build_tracks_one_evt(self, event: Event):
         hit_id = event.hit_id
         assert event.edge_scores is not None
         edge_scores = event.edge_scores.numpy()
@@ -71,26 +60,17 @@ class EdgeLayerConnector:
 
         self._wrapped.build_tracks()
         nb_tracks = self._wrapped.nb_tracks()
-        print("nb tracks (before filter) = ", nb_tracks)
         self._wrapped.filter()
         nb_tracks = self._wrapped.nb_tracks()
-        print("nb tracks (after filter) = ", nb_tracks)
 
         nb_hits = torch.empty(nb_tracks, dtype=torch.int)
         self._wrapped.nb_hits_per_track(nb_hits.numpy())  # type: ignore[arg-type]
-        print("first nb hits = ", nb_hits)
 
         max_hits_per_track = self._wrapped.max_hits_per_track()
         tracks = torch.empty(nb_tracks * max_hits_per_track, dtype=torch.int)
         self._wrapped.tracks(tracks.numpy())  # type: ignore[arg-type]
-        print("hits = ", tracks)
 
         split_tracks = torch.split(tracks, max_hits_per_track)
-        track_list = [_trim_trailing_zeros(track) for track in split_tracks]
-        print("tracks = ", track_list[:10])
+        track_list = [_trim_trailing_zeros(track).numpy() for track in split_tracks]
 
-        # return tracks
-
-        # test
-        if write_to is not None:
-            _write_tensors_to_file(track_list, write_to)
+        return track_list
