@@ -55,22 +55,6 @@ index d8b746c..a14bf0a 100644
  //---------------------------------------------------------------------------------------------------------------------
    _blocks = po_vm["gpu-nb-blocks"].as<int>();
    _events_dir = po_vm["input-dir"].as<std::string>() + "/";
-@@ -128,7 +128,6 @@ void CUDA_graph_creator<T,module_map_type>::initialize (int device){
-     throw std::invalid_argument ("Missing Module Map");
-
-   _device = device;
--  cudaDeviceReset();
-   cudaSetDevice(device);
-
-   size_t f, t;
-@@ -161,7 +160,6 @@ template <class T, class module_map_type>
- void CUDA_graph_creator<T,module_map_type>::initialize (int device, module_map_triplet<module_map_type>& MMT){
- //---------------------------------------------------------------------------------------------------------------------
-   _device = device;
--  cudaDeviceReset();
-   cudaSetDevice(device);
-
-   _cuda_module_map_doublet.init (MMT);
 @@ -260,7 +258,7 @@ void CUDA_graph_creator<T,module_map_type>::build_triplets (CUDA_hits<T>& cuda_h
 
  //---------------------------------------------------------------------------------------------------------------------
@@ -107,14 +91,3 @@ index d8b746c..a14bf0a 100644
                                                    module_map_triplet<module_map_type>& MMT,
                                                    std::string event_id, const std::string& hits_filename){
  //---------------------------------------------------------------------------------------------------------------------
-diff --git a/python/EdgeLayerConnector.pywrapper.cu b/python/EdgeLayerConnector.pywrapper.cu
-index 3566a9b..32b7113 100644
---- a/python/EdgeLayerConnector.pywrapper.cu
-+++ b/python/EdgeLayerConnector.pywrapper.cu
-@@ -69,7 +69,6 @@ void EdgeLayerConnector (int argc, char* argv[]){
-   _blocks = vm["gpu-nb-blocks"].as<int>();
-   _output_dir = vm["output-dir"].as<std::string>();
-
--  cudaDeviceReset();
-   cudaSetDevice(device);
- }

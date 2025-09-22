@@ -33,20 +33,20 @@ set(MMG_TAG_PREFIX "")
 # MMG_VERSION
 # -----------
 # Define the MMG version to use
-set(MMG_VERSION "1.0.20" CACHE STRING "Version of MMG to use")
+set(MMG_VERSION "1.0.22" CACHE STRING "Version of MMG to use")
 
 # MMG_TARGZ_SHA256SUM
 # -------------------
 # Checksum of the .tar.gz file associated to the current MMG version
 #
-# To obtain it (replace 1.0.20 by actual MMG version):
+# To obtain it (replace 1.0.22 by actual MMG version):
 #
 # * wget
-#   "https://gitlab.cern.ch/gnn4itkteam/ModuleMapGraph/-/archive/1.0.20/ModuleMapGraph-1.0.20.tar.gz"
-# * sha256sum ModuleMapGraph-1.0.20.tar.gz
-# * rm ModuleMapGraph-1.0.20.tar.gz
+#   "https://gitlab.cern.ch/gnn4itkteam/ModuleMapGraph/-/archive/1.0.22/ModuleMapGraph-1.0.22.tar.gz"
+# * sha256sum ModuleMapGraph-1.0.22.tar.gz
+# * rm ModuleMapGraph-1.0.22.tar.gz
 set(MMG_TARGZ_SHA256SUM
-    "18bd726d89274c4d8147d96fdb2c0748b2b83ffa09624d056b4ad8859f0b387e"
+    "7f5bf948d683049909496c23f6a6cf2d393abdbf7a8cdfe66897936af50434f6"
     CACHE STRING "SHA256 checksum of the MMG tar.gz file")
 
 # PYMMG_INSTALL_RPATH
@@ -104,7 +104,7 @@ ModuleMapGraph-${PYMMG_MMG_TAG_PREFIX}${MMG_VERSION}.tar.gz"
   URL_HASH SHA256=${MMG_TARGZ_SHA256SUM}
   OVERRIDE_FIND_PACKAGE
   EXCLUDE_FROM_ALL ON
-  PATCHES "patches/MMG/02_1-0-20_cv_qualifier.patch"
+  PATCHES "patches/MMG/02_1-0-22_cv_qualifier.patch"
   OPTIONS "USE_CUDA ON" "CMAKE_CUDA_ARCHITECTURE all"
           "CMAKE_CXX_FLAGS -w -std=c++17"
           "CMAKE_CUDA_FLAGS -w -std=c++17 -lstdc++fs"
