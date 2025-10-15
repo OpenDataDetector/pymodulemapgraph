@@ -33,7 +33,7 @@ set(MMG_TAG_PREFIX "")
 # MMG_VERSION
 # -----------
 # Define the MMG version to use
-set(MMG_VERSION "1.1.100" CACHE STRING "Version of MMG to use")
+set(MMG_VERSION "1.1.0" CACHE STRING "Version of MMG to use")
 
 # MMG_TARGZ_SHA256SUM
 # -------------------
