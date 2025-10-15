@@ -42,11 +42,11 @@ set(MMG_VERSION "1.1.0" CACHE STRING "Version of MMG to use")
 # To obtain it (replace 1.1.100 by actual MMG version):
 #
 # * wget
-# "https://gitlab.cern.ch/gnn4itkteam/ModuleMapGraph/-/archive/1.1.100/ModuleMapGraph-1.1.100.tar.gz"
-# * sha256sum ModuleMapGraph-1.1.100.tar.gz
-# * rm ModuleMapGraph-1.1.100.tar.gz
+# "https://gitlab.cern.ch/gnn4itkteam/ModuleMapGraph/-/archive/1.1.0/ModuleMapGraph-1.1.0.tar.gz"
+# * sha256sum ModuleMapGraph-1.1.0.tar.gz
+# * rm ModuleMapGraph-1.1.0.tar.gz
 set(MMG_TARGZ_SHA256SUM
-  "0248cdd7474fd7c8f034a2f7c30aacf4ffa8cf81d068d298c6554807ae352a98"
+  "010606211ce90f92622b27d8f590ea766d0a87e229a8e5a3c5e63d01d8bc06f7"
   CACHE STRING "SHA256 checksum of the MMG tar.gz file")
 
 # PYMMG_INSTALL_RPATH
