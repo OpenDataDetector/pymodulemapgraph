@@ -10,6 +10,7 @@ project(PyMMG VERSION ${SKBUILD_PROJECT_VERSION} LANGUAGES CXX CUDA)
 
 # ---- Extract version from the project version ----
 find_package(Python REQUIRED COMPONENTS Interpreter)
+
 # read src/pymmg/_version.py using python to extract version from version_tuple
 execute_process(
   COMMAND ${Python_EXECUTABLE} -c "from _version import version_tuple as v; print(f'{v[0]}.{v[1]}.{v[2]}')"
@@ -17,7 +18,6 @@ execute_process(
   OUTPUT_VARIABLE PYMMG_VERSION
   OUTPUT_STRIP_TRAILING_WHITESPACE
   COMMAND_ERROR_IS_FATAL ANY)
-
 
 # ================
 # MODIFY HERE ONLY
@@ -33,27 +33,26 @@ set(MMG_TAG_PREFIX "")
 # MMG_VERSION
 # -----------
 # Define the MMG version to use
-set(MMG_VERSION "1.0.22" CACHE STRING "Version of MMG to use")
+set(MMG_VERSION "1.1.100" CACHE STRING "Version of MMG to use")
 
 # MMG_TARGZ_SHA256SUM
 # -------------------
 # Checksum of the .tar.gz file associated to the current MMG version
 #
-# To obtain it (replace 1.0.22 by actual MMG version):
+# To obtain it (replace 1.1.100 by actual MMG version):
 #
 # * wget
-#   "https://gitlab.cern.ch/gnn4itkteam/ModuleMapGraph/-/archive/1.0.22/ModuleMapGraph-1.0.22.tar.gz"
-# * sha256sum ModuleMapGraph-1.0.22.tar.gz
-# * rm ModuleMapGraph-1.0.22.tar.gz
+# "https://gitlab.cern.ch/gnn4itkteam/ModuleMapGraph/-/archive/1.1.100/ModuleMapGraph-1.1.100.tar.gz"
+# * sha256sum ModuleMapGraph-1.1.100.tar.gz
+# * rm ModuleMapGraph-1.1.100.tar.gz
 set(MMG_TARGZ_SHA256SUM
-    "7f5bf948d683049909496c23f6a6cf2d393abdbf7a8cdfe66897936af50434f6"
-    CACHE STRING "SHA256 checksum of the MMG tar.gz file")
+  "0248cdd7474fd7c8f034a2f7c30aacf4ffa8cf81d068d298c6554807ae352a98"
+  CACHE STRING "SHA256 checksum of the MMG tar.gz file")
 
 # PYMMG_INSTALL_RPATH
 # -------------------
 # Set the RPATH for the PyMMG libraries.
 set(PYMMG_INSTALL_RPATH "\$ORIGIN" CACHE STRING "RPATH to define into PyMMG embedded libraries")
-
 
 # PYMMG_PUBLIC_LINKS
 # -------------------
@@ -68,20 +67,19 @@ set(PYMMG_PUBLIC_LINKS "" CACHE STRING "Public links for PyMMG dependencies")
 # ---- Import CPM to include external dependencies ----
 # CMake Package Manager is a wrapper built around the CMake FetchContent
 # mechanism
-
 set(CPM_DOWNLOAD_VERSION 0.42.0)
 set(CPM_HASH_SUM
-    "2020b4fc42dba44817983e06342e682ecfc3d2f484a581f11cc5731fbe4dce8a")
+  "2020b4fc42dba44817983e06342e682ecfc3d2f484a581f11cc5731fbe4dce8a")
 
 if(CPM_SOURCE_CACHE)
   set(CPM_DOWNLOAD_LOCATION
-      "${CPM_SOURCE_CACHE}/cpm/CPM_${CPM_DOWNLOAD_VERSION}.cmake")
+    "${CPM_SOURCE_CACHE}/cpm/CPM_${CPM_DOWNLOAD_VERSION}.cmake")
 elseif(DEFINED ENV{CPM_SOURCE_CACHE})
   set(CPM_DOWNLOAD_LOCATION
-      "$ENV{CPM_SOURCE_CACHE}/cpm/CPM_${CPM_DOWNLOAD_VERSION}.cmake")
+    "$ENV{CPM_SOURCE_CACHE}/cpm/CPM_${CPM_DOWNLOAD_VERSION}.cmake")
 else()
   set(CPM_DOWNLOAD_LOCATION
-      "${CMAKE_BINARY_DIR}/cmake/CPM_${CPM_DOWNLOAD_VERSION}.cmake")
+    "${CMAKE_BINARY_DIR}/cmake/CPM_${CPM_DOWNLOAD_VERSION}.cmake")
 endif()
 
 # Expand relative path. This is important if the provided path contains a tilde
@@ -90,12 +88,11 @@ get_filename_component(CPM_DOWNLOAD_LOCATION ${CPM_DOWNLOAD_LOCATION} ABSOLUTE)
 
 file(DOWNLOAD "https://github.com/cpm-cmake/CPM.cmake/releases/download/\
 v${CPM_DOWNLOAD_VERSION}/CPM.cmake" ${CPM_DOWNLOAD_LOCATION}
-     EXPECTED_HASH SHA256=${CPM_HASH_SUM})
+  EXPECTED_HASH SHA256=${CPM_HASH_SUM})
 
 include(${CPM_DOWNLOAD_LOCATION})
 
 # ---- Import MMG as a CMake external target ----
-
 CPMAddPackage(
   NAME ModuleMapGraph
   URL "https://gitlab.cern.ch/gnn4itkteam/ModuleMapGraph/-/archive/\
@@ -104,18 +101,18 @@ ModuleMapGraph-${PYMMG_MMG_TAG_PREFIX}${MMG_VERSION}.tar.gz"
   URL_HASH SHA256=${MMG_TARGZ_SHA256SUM}
   OVERRIDE_FIND_PACKAGE
   EXCLUDE_FROM_ALL ON
-  PATCHES "patches/MMG/02_1-0-22_cv_qualifier.patch"
+  PATCHES "patches/MMG/02_1-1-00_cv_qualifier.patch"
   OPTIONS "USE_CUDA ON" "CMAKE_CUDA_ARCHITECTURE all"
-          "CMAKE_CXX_FLAGS -w -std=c++17"
-          "CMAKE_CUDA_FLAGS -w -std=c++17 -lstdc++fs"
-          "CMAKE_POSITION_INDEPENDENT_CODE OFF")
-
+  "CMAKE_CXX_FLAGS -w -std=c++17"
+  "CMAKE_CUDA_FLAGS -w -std=c++17 -lstdc++fs"
+  "CMAKE_POSITION_INDEPENDENT_CODE OFF")
 
 if(SKBUILD_STATE STREQUAL "editable")
   set(LIBS_OUTPUT_DIRECTORY "${PyMMG_SOURCE_DIR}/src/pymmg/libs")
 else()
   set(LIBS_OUTPUT_DIRECTORY "pymmg/libs")
 endif()
+
 message(STATUS "Libraries will be installed to: ${LIBS_OUTPUT_DIRECTORY}")
 
 # ---- Compile local targets ----
