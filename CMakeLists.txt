@@ -101,7 +101,7 @@ ModuleMapGraph-${PYMMG_MMG_TAG_PREFIX}${MMG_VERSION}.tar.gz"
   URL_HASH SHA256=${MMG_TARGZ_SHA256SUM}
   OVERRIDE_FIND_PACKAGE
   EXCLUDE_FROM_ALL ON
-  PATCHES "patches/MMG/02_1-1-00_cv_qualifier.patch"
+  PATCHES "patches/MMG/02_1-100-0_cv_qualifier.patch"
   OPTIONS "USE_CUDA ON" "CMAKE_CUDA_ARCHITECTURE all"
   "CMAKE_CXX_FLAGS -w -std=c++17"
   "CMAKE_CUDA_FLAGS -w -std=c++17 -lstdc++fs"
