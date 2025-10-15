@@ -4,7 +4,7 @@ requires = [ "numpy", "scikit-build-core" ]
 
 [project]
 name = "pymodulemapgraph"
-version = "1.0.100"
+
 description = "Python wrapper for the Module Map Graph Builder library"
 
 readme = "README.md"
