@@ -46,25 +46,6 @@ diff --git a/GPU/src/graph_creator.cu b/GPU/src/graph_creator.cu
 index d8b746c..a14bf0a 100644
 --- a/GPU/src/graph_creator.cu
 +++ b/GPU/src/graph_creator.cu
-
-@@ -260,7 +258,7 @@ void CUDA_graph_creator<T,module_map_type>::build_triplets (CUDA_hits<T>& cuda_h
-
- //---------------------------------------------------------------------------------------------------------------------
- template <class T, class module_map_type>
--CUDA_graph_creator<T,module_map_type>::CUDA_graph_creator (boost::program_options::variables_map &po_vm){
-+CUDA_graph_creator<T,module_map_type>::CUDA_graph_creator (const boost::program_options::variables_map &po_vm){
- //---------------------------------------------------------------------------------------------------------------------
-   get_program_options (po_vm);
-   initialize (po_vm["gpu-core"].as<int>());
-@@ -310,7 +308,7 @@ CUDA_graph_creator<T,module_map_type>::CUDA_graph_creator (boost::program_option
- // constructor for multi-threads run
- //---------------------------------------------------------------------------------------------------------------------
- template <class T, class module_map_type>
--CUDA_graph_creator<T,module_map_type>::CUDA_graph_creator (boost::program_options::variables_map &po_vm, int device,
-+CUDA_graph_creator<T,module_map_type>::CUDA_graph_creator (const boost::program_options::variables_map &po_vm, int device,
-                                                            module_map_triplet<module_map_type>& MMT,
-                                                            std::string event_id, const std::string& hits_filename){
- //---------------------------------------------------------------------------------------------------------------------
 @@ -323,7 +321,7 @@ CUDA_graph_creator<T,module_map_type>::CUDA_graph_creator (boost::program_option
  // constructor for ACORN
  //---------------------------------------------------------------------------------------------------------------------
@@ -74,12 +55,3 @@ index d8b746c..a14bf0a 100644
  //---------------------------------------------------------------------------------------------------------------------
    get_program_options (po_vm);
    initialize (po_vm["gpu-core"].as<int>());
-@@ -359,7 +357,7 @@ CUDA_graph_creator<T,module_map_type>::~CUDA_graph_creator (){
- // constructor for multi-threads run
- //---------------------------------------------------------------------------------------------------------------------
- template <class T, class module_map_type>
--void CUDA_graph_creator<T,module_map_type>::init (boost::program_options::variables_map &po_vm, int device,
-+void CUDA_graph_creator<T,module_map_type>::init (const boost::program_options::variables_map &po_vm, int device,
-                                                   module_map_triplet<module_map_type>& MMT,
-                                                   std::string event_id, const std::string& hits_filename){
- //---------------------------------------------------------------------------------------------------------------------
