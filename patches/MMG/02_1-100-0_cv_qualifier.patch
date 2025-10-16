@@ -46,15 +46,7 @@ diff --git a/GPU/src/graph_creator.cu b/GPU/src/graph_creator.cu
 index d8b746c..a14bf0a 100644
 --- a/GPU/src/graph_creator.cu
 +++ b/GPU/src/graph_creator.cu
-@@ -41,7 +41,7 @@ __global__ void check_vertex (int *input_vertices, int *output_vertices, int ive
 
- //---------------------------------------------------------------------------------------------------------------------
- template <class T, class module_map_type>
--void CUDA_graph_creator<T,module_map_type>::get_program_options (boost::program_options::variables_map& po_vm){
-+void CUDA_graph_creator<T,module_map_type>::get_program_options (const boost::program_options::variables_map& po_vm){
- //---------------------------------------------------------------------------------------------------------------------
-   _blocks = po_vm["gpu-nb-blocks"].as<int>();
-   _events_dir = po_vm["input-dir"].as<std::string>() + "/";
 @@ -260,7 +258,7 @@ void CUDA_graph_creator<T,module_map_type>::build_triplets (CUDA_hits<T>& cuda_h
 
  //---------------------------------------------------------------------------------------------------------------------
