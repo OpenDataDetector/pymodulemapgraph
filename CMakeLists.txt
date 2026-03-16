@@ -33,7 +33,7 @@ set(MMG_TAG_PREFIX "")
 # MMG_VERSION
 # -----------
 # Define the MMG version to use
-set(MMG_VERSION "1.1.0" CACHE STRING "Version of MMG to use")
+set(MMG_VERSION "1.4.0" CACHE STRING "Version of MMG to use")
 
 # MMG_TARGZ_SHA256SUM
 # -------------------
@@ -46,7 +46,7 @@ set(MMG_VERSION "1.1.0" CACHE STRING "Version of MMG to use")
 # * sha256sum ModuleMapGraph-1.1.0.tar.gz
 # * rm ModuleMapGraph-1.1.0.tar.gz
 set(MMG_TARGZ_SHA256SUM
-  "010606211ce90f92622b27d8f590ea766d0a87e229a8e5a3c5e63d01d8bc06f7"
+  "98cc83cfcbefe35106d3dcab0f4fa8b524cc4da79e805fb8ab0a02faf1189885"
   CACHE STRING "SHA256 checksum of the MMG tar.gz file")
 
 # PYMMG_INSTALL_RPATH
@@ -101,7 +101,6 @@ ModuleMapGraph-${PYMMG_MMG_TAG_PREFIX}${MMG_VERSION}.tar.gz"
   URL_HASH SHA256=${MMG_TARGZ_SHA256SUM}
   OVERRIDE_FIND_PACKAGE
   EXCLUDE_FROM_ALL ON
-  PATCHES "patches/MMG/02_1-100-0_cv_qualifier.patch"
   OPTIONS "USE_CUDA ON" "CMAKE_CUDA_ARCHITECTURE all"
   "CMAKE_CXX_FLAGS -w -std=c++17"
   "CMAKE_CUDA_FLAGS -w -std=c++17 -lstdc++fs"
