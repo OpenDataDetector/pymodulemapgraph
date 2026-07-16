@@ -22,11 +22,11 @@ target_link_libraries(pybindmmg PUBLIC Python3::Python pybind11::headers pybind1
 target_include_directories(
     pybindmmg
     PRIVATE
-    $<TARGET_PROPERTY:GPU,INCLUDE_DIRECTORIES>)
+    $<TARGET_PROPERTY:ModuleMapGraph::GPU,INCLUDE_DIRECTORIES>)
 target_link_libraries(
     pybindmmg
     PUBLIC
-    $<TARGET_PROPERTY:GPU,INTERFACE_LINK_LIBRARIES> $<TARGET_PROPERTY:GPU,LINK_LIBRARIES>)
+    $<TARGET_PROPERTY:ModuleMapGraph::GPU,INTERFACE_LINK_LIBRARIES> $<TARGET_PROPERTY:ModuleMapGraph::GPU,LINK_LIBRARIES>)
 
     target_compile_features (pybindmmg INTERFACE cxx_std_20)
 set_target_properties(pybindmmg PROPERTIES
