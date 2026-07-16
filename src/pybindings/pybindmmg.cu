@@ -6,16 +6,16 @@
 
 #include <boost/program_options.hpp>
 
-#include <common_options>
-#include <parameters>
-#include <colors>
+#include <MMG/common_options>
+#include <MMG/parameters>
+#include <MMG/colors>
 
-#include <CUDA_graph_creator>
-#include <CUDA_nodes>
-#include <CUDA_edges>
-#include <CUDA_error_check>
-#include <CUDA_graph>
-#include <CUDA_edge_layer_connector>
+#include <MMG/CUDA_graph_creator>
+#include <MMG/CUDA_nodes>
+#include <MMG/CUDA_edges>
+#include <MMG/CUDA_error_check>
+#include <MMG/CUDA_graph>
+#include <MMG/CUDA_edge_layer_connector>
 
 #include <cuda.h>
 #include <cuda_runtime_api.h>
