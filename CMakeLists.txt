@@ -93,6 +93,15 @@ v${CPM_DOWNLOAD_VERSION}/CPM.cmake" ${CPM_DOWNLOAD_LOCATION}
 include(${CPM_DOWNLOAD_LOCATION})
 
 # ---- Import MMG as a CMake external target ----
+set(MMG_SOURCE_DIR "" CACHE PATH "Optional local ModuleMapGraph source checkout")
+if(MMG_SOURCE_DIR)
+  CPMAddPackage(
+    NAME ModuleMapGraph SOURCE_DIR "${MMG_SOURCE_DIR}"
+    OVERRIDE_FIND_PACKAGE EXCLUDE_FROM_ALL ON
+    OPTIONS "MMG_USE_CUDA ON" "MMG_BUILD_EXECUTABLES OFF"
+    "MMG_WITH_COLLIDERML_IMPORT OFF" "MMG_WITH_NUMPY_EXPORT OFF"
+    "MMG_WITH_PYTORCH_EXPORT OFF")
+else()
 CPMAddPackage(
   NAME ModuleMapGraph
   URL "https://gitlab.cern.ch/gnn4itkteam/ModuleMapGraph/-/archive/\
@@ -105,6 +114,8 @@ ModuleMapGraph-${PYMMG_MMG_TAG_PREFIX}${MMG_VERSION}.tar.gz"
   "CMAKE_CXX_FLAGS -w -std=c++17"
   "CMAKE_CUDA_FLAGS -w -std=c++17 -lstdc++fs"
   "CMAKE_POSITION_INDEPENDENT_CODE OFF")
+
+endif()
 
 if(SKBUILD_STATE STREQUAL "editable")
   set(LIBS_OUTPUT_DIRECTORY "${PyMMG_SOURCE_DIR}/src/pymmg/libs")

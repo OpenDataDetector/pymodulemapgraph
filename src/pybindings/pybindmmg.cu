@@ -140,6 +140,10 @@ class GraphBuilderWrapper {
   }
 
   ~GraphBuilderWrapper() = default;
+#ifdef MMG_ENABLE_TRIPLET_BENCHMARK
+  float last_triplet_kernel_ms() const { return _graph.last_triplet_kernel_ms(); }
+  float last_triplet_stage_ms() const { return _graph.last_triplet_stage_ms(); }
+#endif
 
   // Remove copy constructors
   GraphBuilderWrapper(const GraphBuilderWrapper&) = delete;
@@ -479,10 +483,20 @@ void cuda_set_device(int device = 0) {
 }
 
 PYBIND11_MODULE(pybindmmg, m) {
+#ifdef MMG_TRIPLET_PHYSICS_INFERENCE
+  m.attr("supported_triplet_cuts") = pybind11::make_tuple(
+      "circle_d0", "curvature", "delta_curvature", "z_residual");
+#else
+  m.attr("supported_triplet_cuts") = pybind11::tuple();
+#endif
   pybind11::class_<GraphBuilderWrapper>(m, "GraphBuilderWrapper")
       .def(pybind11::init<std::string, int, int, int>(),
            pybind11::arg("module_map_path"), pybind11::arg("device") = 0,
            pybind11::arg("nb_events") = 1, pybind11::arg("nb_blocks") = 512)
+#ifdef MMG_ENABLE_TRIPLET_BENCHMARK
+      .def("last_triplet_kernel_ms", &GraphBuilderWrapper::last_triplet_kernel_ms)
+      .def("last_triplet_stage_ms", &GraphBuilderWrapper::last_triplet_stage_ms)
+#endif
       .def("nb_nodes", &GraphBuilderWrapper::nb_nodes)
       .def("nb_edges", &GraphBuilderWrapper::nb_edges)
       .def("build", &GraphBuilderWrapper::build, pybind11::arg("event_ID"),

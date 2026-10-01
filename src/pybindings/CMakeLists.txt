@@ -39,3 +39,8 @@ set_target_properties(pybindmmg PROPERTIES
   CUDA_STANDARD 20)
 set_property(TARGET pybindmmg APPEND PROPERTY INSTALL_RPATH "${PYMMG_INSTALL_RPATH}")
 install(TARGETS pybindmmg DESTINATION ${LIBS_OUTPUT_DIRECTORY})
+
+target_compile_definitions(pybindmmg PRIVATE $<TARGET_PROPERTY:ModuleMapGraph::GPU,INTERFACE_COMPILE_DEFINITIONS>)
+
+# The wrapper instantiates MMG templates directly, including their math settings.
+target_compile_options(pybindmmg PRIVATE $<TARGET_PROPERTY:ModuleMapGraph::GPU,INTERFACE_COMPILE_OPTIONS>)

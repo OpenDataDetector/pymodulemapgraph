@@ -16,3 +16,5 @@ __all__ = [
     "load_event",
     "LOGGER",
 ]
+
+from .libs.pybindmmg import supported_triplet_cuts
